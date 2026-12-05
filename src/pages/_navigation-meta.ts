@@ -18,6 +18,10 @@ export const navigationItems = {
     label: 'layout.components.navigation.tabs.unlock',
     path: '/unlock',
   },
+  appProxy: {
+    label: 'layout.components.navigation.tabs.appProxy',
+    path: '/app-proxy',
+  },
   settings: {
     label: 'layout.components.navigation.tabs.settings',
     path: '/settings',

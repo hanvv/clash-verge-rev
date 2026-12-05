@@ -1,0 +1,23 @@
+{
+  "page": {
+    "title": "App Proxy",
+    "description": "Route the traffic of the apps you pick through Clash. Apps keep their own routes until they reconnect."
+  },
+  "status": {
+    "running": "Running",
+    "stopped": "Stopped",
+    "pid": "Process {{pid}}",
+    "lastExit": "Last exit: {{detail}}",
+    "unsupported": "Per-app proxying needs the Clash Verge Service with helper support. The current running mode cannot start it.",
+    "noSelection": "Pick at least one app to start routing."
+  },
+  "enable": "Enable per-app proxying",
+  "search": "Search apps",
+  "available": "Running apps",
+  "selected": "Selected apps",
+  "empty": "No app matches this search.",
+  "apply": "Apply",
+  "applied": "The app selection was applied.",
+  "restartHint": "Rules apply to new connections only. Restart an app that is already running to move its traffic.",
+  "unavailable": "Unavailable"
+}

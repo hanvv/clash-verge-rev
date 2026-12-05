@@ -108,6 +108,7 @@ struct ActiveServiceSession {
     supports_runtime_staging: bool,
     supports_runtime_file_read: bool,
     supports_runtime_geo_read: bool,
+    supports_helper_exec: bool,
 }
 
 fn generate_service_session_token() -> Result<String> {
@@ -152,6 +153,14 @@ fn active_service_supports_runtime_geo_read() -> bool {
         .is_some_and(|session| session.supports_runtime_geo_read)
 }
 
+/// Returns false unless the active Service can run allowlisted helpers.
+pub(crate) fn active_service_supports_helper_exec() -> bool {
+    ACTIVE_SERVICE_SESSION
+        .lock()
+        .as_ref()
+        .is_some_and(|session| session.supports_helper_exec)
+}
+
 pub(crate) fn clear_active_service_session() {
     ACTIVE_SERVICE_SESSION.lock().take();
 }
@@ -161,6 +170,7 @@ struct ServiceCapabilities {
     runtime_staging: bool,
     runtime_file_read: bool,
     runtime_geo_read: bool,
+    helper_exec: bool,
 }
 
 impl ServiceCapabilities {
@@ -169,6 +179,7 @@ impl ServiceCapabilities {
             runtime_staging: info.supports_runtime_staging(),
             runtime_file_read: info.supports_runtime_file_read(),
             runtime_geo_read: info.supports_runtime_geo_read(),
+            helper_exec: info.supports_helper_exec(),
         }
     }
 }
@@ -752,6 +763,7 @@ pub(super) async fn start_with_existing_service(config_file: &Path) -> Result<()
         supports_runtime_staging: capabilities.runtime_staging,
         supports_runtime_file_read: capabilities.runtime_file_read,
         supports_runtime_geo_read: capabilities.runtime_geo_read,
+        supports_helper_exec: capabilities.helper_exec,
     });
 
     // PAC follows the Running Mode; the caller opens it via `core_started(Service)`.

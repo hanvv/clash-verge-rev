@@ -48,6 +48,7 @@ async fn ensure_effect(
         Effect::RestartCore => {
             ensure_restart(manager).await?;
         }
+        Effect::AppProxy => super::app_proxy::restart_if_running().await,
         Effect::ClashConfig => {
             manager.update_config_in_patch(update).await?;
         }

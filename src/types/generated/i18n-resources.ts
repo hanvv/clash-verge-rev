@@ -3,6 +3,29 @@
 
 export interface TranslationResources {
   translation: {
+    'app-proxy': {
+      applied: string
+      apply: string
+      available: string
+      empty: string
+      enable: string
+      page: {
+        description: string
+        title: string
+      }
+      restartHint: string
+      search: string
+      selected: string
+      status: {
+        lastExit: string
+        noSelection: string
+        pid: string
+        running: string
+        stopped: string
+        unsupported: string
+      }
+      unavailable: string
+    }
     connections: {
       components: {
         actions: {
@@ -244,6 +267,7 @@ export interface TranslationResources {
             unlock: string
           }
           tabs: {
+            appProxy: string
             connections: string
             home: string
             logs: string

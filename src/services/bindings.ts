@@ -184,9 +184,71 @@ export const commands = {
     }),
   checkMediaUnlockItem: (name: string) =>
     __TAURI_INVOKE<UnlockItem_Serialize>('check_media_unlock_item', { name }),
+  getAppProxyState: () =>
+    __TAURI_INVOKE<AppProxyState_Serialize>('get_app_proxy_state'),
+  /**  Lists what the user can pick. Selection is by process name, so this is deduplicated. */
+  listLocalApps: () => __TAURI_INVOKE<AppCandidate[]>('list_local_apps'),
+  /**  Persists the selection and brings the helper in line with it. */
+  updateAppProxyApps: (enabled: boolean, apps: AppEntry_Deserialize[]) =>
+    __TAURI_INVOKE<AppProxyState_Serialize>('update_app_proxy_apps', {
+      enabled,
+      apps,
+    }),
 }
 
 /* Types */
+export type AppCandidate = {
+  /**  Executable file name; this is what a ProxyBridge rule matches. */
+  process: string
+  label: string
+  path: string
+}
+
+export type AppEntry = AppEntry_Serialize | AppEntry_Deserialize
+
+export type AppEntry_Deserialize = {
+  /**  Executable file name. ProxyBridge matches this, not a full path. */
+  process: string
+  /**  What the user picked, kept for the UI after the process exits. */
+  label: string
+  path?: string | null
+}
+
+export type AppEntry_Serialize = {
+  /**  Executable file name. ProxyBridge matches this, not a full path. */
+  process: string
+  /**  What the user picked, kept for the UI after the process exits. */
+  label: string
+  path?: string
+}
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState = AppProxyState_Serialize | AppProxyState_Deserialize
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState_Deserialize = {
+  /**  False when the running Service cannot execute helpers at all. */
+  supported: boolean
+  enabled: boolean
+  running: boolean
+  pid?: number | null
+  lastExitCode?: number | null
+  lastExitDetail?: string | null
+  apps: AppEntry_Deserialize[]
+}
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState_Serialize = {
+  /**  False when the running Service cannot execute helpers at all. */
+  supported: boolean
+  enabled: boolean
+  running: boolean
+  pid: number | null
+  lastExitCode: number | null
+  lastExitDetail: string | null
+  apps: AppEntry_Serialize[]
+}
+
 export type AutoProxy = {
   enable: boolean
   url: string

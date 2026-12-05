@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Effect {
     RestartCore,
+    AppProxy,
     ClashConfig,
     Autostart,
     Language,
@@ -125,7 +126,7 @@ verge_registry! {
     verge_tproxy_port => [RestartCore];
     #[cfg(target_os = "linux")]
     verge_tproxy_enabled => [RestartCore];
-    verge_mixed_port => [RestartCore];
+    verge_mixed_port => [RestartCore, AppProxy];
     verge_socks_port => [RestartCore];
     verge_socks_enabled => [RestartCore];
     verge_port => [RestartCore];

@@ -15,6 +15,9 @@ import type {
   ProfileSelection,
   ProfilePatch,
   ProfileCreate,
+  AppProxyState,
+  AppCandidate,
+  AppEntry,
 } from './bindings'
 
 export type {
@@ -28,6 +31,9 @@ export type {
   ListenerTransport,
   ListenerProbe,
   UnlockItem,
+  AppProxyState,
+  AppCandidate,
+  AppEntry,
 } from './bindings'
 
 export async function copyClashEnv() {
@@ -502,4 +508,19 @@ export async function checkMediaUnlock(onComplete: Channel<UnlockItem>) {
 
 export async function checkMediaUnlockItem(name: string) {
   return commands.checkMediaUnlockItem(name)
+}
+
+export async function getAppProxyState(): Promise<AppProxyState> {
+  return commands.getAppProxyState()
+}
+
+export async function listLocalApps(): Promise<AppCandidate[]> {
+  return commands.listLocalApps()
+}
+
+export async function updateAppProxyApps(
+  enabled: boolean,
+  apps: AppEntry[],
+): Promise<AppProxyState> {
+  return commands.updateAppProxyApps(enabled, apps)
 }
