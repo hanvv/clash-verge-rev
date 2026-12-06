@@ -1054,6 +1054,21 @@ Section Install
     ${IfThen} $0 != 0 ${|} DetailPrint "Staging verge-mihomo-alpha returned $0" ${|}
   !endif
 
+  ; ProxyBridge's helper is a file set: the Service publishes the CLI beside its DLLs and driver,
+  ; and the digests attest every file, so a helper swapped on disk is refused rather than executed.
+  ; Not fatal on failure; a later elevated service install can stage the helper again.
+  !ifdef PROXYBRIDGE_CLI_SHA256
+    DetailPrint "Staging the ProxyBridge helper for ${PRODUCTNAME} Service..."
+    StrCpy $R1 '"$INSTDIR\resources\clash-verge-service-install.exe"'
+    StrCpy $R1 '$R1 --install-helper proxybridge "$INSTDIR\resources\proxybridge\ProxyBridge_CLI.exe" --sha256 "${PROXYBRIDGE_CLI_SHA256}"'
+    StrCpy $R1 '$R1 --install-helper proxybridge "$INSTDIR\resources\proxybridge\ProxyBridgeCore.dll" --sha256 "${PROXYBRIDGE_CORE_SHA256}"'
+    StrCpy $R1 '$R1 --install-helper proxybridge "$INSTDIR\resources\proxybridge\WinDivert.dll" --sha256 "${WINDIVERT_DLL_SHA256}"'
+    StrCpy $R1 '$R1 --install-helper proxybridge "$INSTDIR\resources\proxybridge\WinDivert64.sys" --sha256 "${WINDIVERT64_SYS_SHA256}"'
+    nsExec::ExecToLog $R1
+    Pop $0
+    ${IfThen} $0 != 0 ${|} DetailPrint "Staging the ProxyBridge helper returned $0" ${|}
+  !endif
+
   ${If} $ServiceExisted = 1
     !insertmacro ReinstallVergeService
   ${Else}

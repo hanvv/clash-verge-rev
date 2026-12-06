@@ -5,6 +5,7 @@ import fsp from 'node:fs/promises'
 import path from 'node:path'
 import zlib from 'node:zlib'
 
+import SevenZip from '7z-wasm'
 import AdmZip from 'adm-zip'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { extract } from 'tar'
@@ -665,6 +666,100 @@ async function resolveServiceBundle() {
   }
 }
 
+/// ProxyBridge ships only an NSIS setup, so the helper payload is unpacked at build time instead of
+/// downloaded as a portable archive. The setup digest pins the bytes; resolveCoreHashes then attests
+/// the unpacked files, so the Service only publishes administrator-approved copies.
+const PROXYBRIDGE_VERSION = '4.4.0'
+const PROXYBRIDGE_SETUP_URL = `https://github.com/InterceptSuite/ProxyBridge/releases/download/v${PROXYBRIDGE_VERSION}_Windows/ProxyBridge-Setup-${PROXYBRIDGE_VERSION}.exe`
+const PROXYBRIDGE_SETUP_SHA256 =
+  '9215b580de4e98e8d28c88273137aa642cda05a23eab5ff9fa7c3cf500d24a5a'
+const PROXYBRIDGE_DIR = path.join(RESOURCES_DIR, 'proxybridge')
+/// Exactly the files the Service allowlist stages; the GUI and its own service are not bundled.
+const PROXYBRIDGE_FILES = [
+  'ProxyBridge_CLI.exe',
+  'ProxyBridgeCore.dll',
+  'WinDivert.dll',
+  'WinDivert64.sys',
+]
+
+/// NSIS is not a zip or tar, so 7-Zip is run as WebAssembly to keep the build self-contained.
+async function unpackNsis(archive) {
+  const sevenZip = await SevenZip({
+    print: () => {},
+    printErr: (line) => void log_debug('7z:', line),
+  })
+  const outDir = '/out'
+  sevenZip.FS.writeFile(
+    '/setup.exe',
+    new Uint8Array(await fsp.readFile(archive)),
+  )
+  sevenZip.FS.mkdir(outDir)
+  sevenZip.callMain(['x', '/setup.exe', `-o${outDir}`, '-y'])
+
+  const unpacked = new Map()
+  const walk = (dir) => {
+    for (const name of sevenZip.FS.readdir(dir)) {
+      if (name === '.' || name === '..') continue
+      const entry = `${dir}/${name}`
+      if (sevenZip.FS.isDir(sevenZip.FS.stat(entry).mode)) {
+        walk(entry)
+        continue
+      }
+      unpacked.set(name.toLowerCase(), sevenZip.FS.readFile(entry))
+    }
+  }
+  walk(outDir)
+  return unpacked
+}
+
+async function resolveProxyBridgeBundle() {
+  const targets = PROXYBRIDGE_FILES.map((file) => ({
+    file,
+    targetPath: path.join(PROXYBRIDGE_DIR, file),
+  }))
+  if (!FORCE && targets.every(({ targetPath }) => fs.existsSync(targetPath))) {
+    log_success('"proxybridge" already exists, skipping download')
+    return
+  }
+
+  const tempDir = path.join(TEMP_DIR, 'proxybridge')
+  const setup = path.join(
+    tempDir,
+    `ProxyBridge-Setup-${PROXYBRIDGE_VERSION}.exe`,
+  )
+  await fsp.mkdir(tempDir, { recursive: true })
+
+  try {
+    if (!fs.existsSync(setup)) {
+      await downloadFile(PROXYBRIDGE_SETUP_URL, setup)
+    }
+    const digest = createHash('sha256')
+      .update(await fsp.readFile(setup))
+      .digest('hex')
+    if (digest !== PROXYBRIDGE_SETUP_SHA256) {
+      throw new Error(
+        `ProxyBridge setup digest mismatch: expected ${PROXYBRIDGE_SETUP_SHA256}, got ${digest}`,
+      )
+    }
+
+    const unpacked = await unpackNsis(setup)
+    await fsp.mkdir(PROXYBRIDGE_DIR, { recursive: true })
+    for (const { file, targetPath } of targets) {
+      const contents = unpacked.get(file.toLowerCase())
+      if (!contents) {
+        throw new Error(
+          `Expected ${file} in the ProxyBridge setup; the pinned layout changed`,
+        )
+      }
+      await fsp.writeFile(targetPath, contents)
+      await updateHashCache(targetPath)
+      log_success(`Extracted helper file: ${file}`)
+    }
+  } finally {
+    await fsp.rm(tempDir, { recursive: true, force: true })
+  }
+}
+
 /// The NSIS installer publishes the bundled cores into the service's approved directory and must
 /// attest exactly the bytes it unpacked. The digests are computed here, where the sidecars land,
 /// and reach installer.nsi through the installerHooks include (see tauri.windows.conf.json).
@@ -684,6 +779,18 @@ async function resolveCoreHashes() {
     const sidecar = path.join(SIDECAR_DIR, `${name}-${SIDECAR_HOST}.exe`)
     const digest = createHash('sha256')
       .update(await fsp.readFile(sidecar))
+      .digest('hex')
+    lines.push(`!define ${define} "${digest}"`)
+  }
+  for (const [define, file] of [
+    ['PROXYBRIDGE_CLI_SHA256', 'ProxyBridge_CLI.exe'],
+    ['PROXYBRIDGE_CORE_SHA256', 'ProxyBridgeCore.dll'],
+    ['WINDIVERT_DLL_SHA256', 'WinDivert.dll'],
+    ['WINDIVERT64_SYS_SHA256', 'WinDivert64.sys'],
+  ]) {
+    const helperFile = path.join(PROXYBRIDGE_DIR, file)
+    const digest = createHash('sha256')
+      .update(await fsp.readFile(helperFile))
       .digest('hex')
     lines.push(`!define ${define} "${digest}"`)
   }
@@ -740,7 +847,14 @@ const tasks = [
     func: () => getLatestReleaseVersion().then(() => resolveSidecar(mihomo())),
     retry: 5,
   },
-  // After both sidecar tasks: it hashes what they downloaded.
+  // Before core_hashes: it hashes what this task unpacked.
+  {
+    name: 'proxybridge',
+    func: resolveProxyBridgeBundle,
+    retry: 5,
+    winOnly: true,
+  },
+  // After both sidecar and proxybridge tasks: it hashes what they downloaded.
   { name: 'core_hashes', func: resolveCoreHashes, retry: 1, winOnly: true },
   { name: 'plugin', func: resolvePlugin, retry: 5, winOnly: true },
   { name: 'service', func: resolveServiceBundle, retry: 5 },
