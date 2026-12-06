@@ -191,8 +191,10 @@ struct ProxyConfig {
     proxy_type: &'static str,
     #[serde(rename = "Host")]
     host: &'static str,
+    /// ProxyBridge reads the port as a string: a JSON number makes it drop the whole entry, which
+    /// leaves every PROXY rule pointing at proxy config 0 and silently sends nothing to the Core.
     #[serde(rename = "Port")]
-    port: u16,
+    port: String,
     #[serde(rename = "Username")]
     username: &'static str,
     #[serde(rename = "Password")]
@@ -204,13 +206,13 @@ struct ProxyConfig {
 }
 
 impl ProxyConfig {
-    const fn new(port: u16) -> Self {
+    fn new(port: u16) -> Self {
         Self {
             id: PROXY_ID,
             name: PROXY_NAME,
             proxy_type: "SOCKS5",
             host: "127.0.0.1",
-            port,
+            port: port.to_string(),
             username: "",
             password: "",
             send_domain_to_proxy: false,
@@ -362,7 +364,10 @@ mod tests {
         assert_eq!(value["Version"], PROFILE_VERSION);
         assert_eq!(proxy["Type"], "SOCKS5");
         assert_eq!(proxy["Host"], "127.0.0.1");
-        assert_eq!(proxy["Port"], 7891);
+        assert_eq!(
+            proxy["Port"], "7891",
+            "ProxyBridge drops a proxy config whose port is a number"
+        );
         assert_eq!(proxy["Username"], "");
         assert_eq!(proxy["Password"], "");
         assert_eq!(
