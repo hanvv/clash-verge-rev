@@ -275,22 +275,6 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem
-          data-setting-target="settings.modals.misc.fields.autoCheckUpdate"
-          sx={{ padding: '5px 2px' }}
-        >
-          <ListItemText
-            primary={t('settings.modals.misc.fields.autoCheckUpdate')}
-          />
-          <Switch
-            edge="end"
-            checked={values.autoCheckUpdate}
-            onChange={(_, c) =>
-              setValues((v) => ({ ...v, autoCheckUpdate: c }))
-            }
-          />
-        </ListItem>
-
-        <ListItem
           data-setting-target="settings.modals.misc.fields.enableBuiltinEnhanced"
           sx={{ padding: '5px 2px' }}
         >
