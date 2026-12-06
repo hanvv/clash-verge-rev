@@ -112,7 +112,15 @@ pub async fn stop_helper() -> Result<()> {
     let response = clash_verge_service_ipc::stop_helper(&credentials, &session)
         .await
         .context("无法连接到Clash Verge Service")?;
-    classify(response.code, response.message, response.data)
+    // A stop succeeds with no payload (ok_empty), so only the refusal code matters here;
+    // classify would reject the missing data as a failed call.
+    if response.code > 0 {
+        return Err(anyhow::Error::new(HelperRefusal {
+            code: response.code,
+            message: response.message,
+        }));
+    }
+    Ok(())
 }
 
 /// Reads the helper state without touching it.
