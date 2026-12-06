@@ -87,6 +87,9 @@ async fn finalize_restored_verge_config(
             return Err(err);
         }
     }
+
+    // The restore may have replaced the app selection while the helper still routes the old one.
+    crate::feat::app_proxy::reapply().await;
     Ok(())
 }
 

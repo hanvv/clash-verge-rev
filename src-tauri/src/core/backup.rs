@@ -313,6 +313,17 @@ pub async fn create_backup() -> Result<(String, PathBuf), Error> {
         zip.write_all(fs::read(&dns_config_path).await?.as_slice())?;
     }
 
+    // The app selection is user data like the profiles, so a restore must not silently drop it.
+    let app_proxy_path = crate::core::app_proxy::config_path()?;
+    if app_proxy_path.exists() {
+        let app_proxy_file = app_proxy_path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or_else(|| anyhow::anyhow!("invalid app proxy config file name"))?;
+        zip.start_file(app_proxy_file, options)?;
+        zip.write_all(fs::read(&app_proxy_path).await?.as_slice())?;
+    }
+
     zip.start_file(dirs::PROFILE_YAML, options)?;
     zip.write_all(fs::read(dirs::profiles_path()?).await?.as_slice())?;
     zip.finish()?;

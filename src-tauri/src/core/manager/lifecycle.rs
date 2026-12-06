@@ -549,6 +549,9 @@ impl CoreManager {
         .ok_or_else(|| {
             anyhow::anyhow!("cannot apply system proxy before core readiness").context(SysproxyFailure::CoreNotReady)
         })?;
+        // The Service stops the helper together with the core, so the saved app selection is
+        // restored here: every path that brings a core back up ends with this call.
+        crate::feat::app_proxy::restore().await;
         #[cfg(target_os = "macos")]
         crate::utils::resolve::dns::sync_public_dns().await;
         // Only automatic restores can wait for the watcher; explicit requests must report failure.
