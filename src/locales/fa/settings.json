@@ -191,7 +191,6 @@
           "copyVersion": "کپی نسخه"
         },
         "notifications": {
-          "latestVersion": "در حال حاضر در آخرین نسخه",
           "versionCopied": "نسخه در کلیپ بورد کپی شد"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "باز کردن پوشه برنامه",
           "openCoreDir": "باز کردن پوشه هسته",
           "openLogsDir": "باز کردن پوشه لاگ‌ها",
-          "checkUpdates": "بررسی برای به‌روزرسانی‌ها",
           "openDevTools": "باز کردن ابزارهای توسعه‌دهنده",
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "خروج",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "بستن خودکار اتصالات",
         "autoSwitchSelectorGroup": "تغییر خودکار گروه select",
-        "autoCheckUpdate": "بررسی خودکار به‌روزرسانی",
         "enableBuiltinEnhanced": "فعال کردن تقویت داخلی",
         "proxyLayoutColumns": "ستون چیدمان پراکسی",
         "autoLogClean": "پاکسازی خودکار لاگ",
@@ -437,23 +434,6 @@
           "never": "هرگز پاک نکن",
           "retainDays": "نگهداری به مدت {{n}} روز"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "رفتن به صفحه انتشار",
-        "update": "به‌روزرسانی"
-      },
-      "messages": {
-        "available": "نسخه جدیدی در دسترس است"
-      },
-      "alerts": {
-        "note": "یادداشت",
-        "tip": "نکته",
-        "important": "مهم",
-        "warning": "هشدار",
-        "caution": "احتیاط"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

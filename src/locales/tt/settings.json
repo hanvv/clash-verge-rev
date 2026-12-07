@@ -191,7 +191,6 @@
           "copyVersion": "Copy Version"
         },
         "notifications": {
-          "latestVersion": "Сездә иң соңгы версия урнаштырылган",
           "versionCopied": "Version copied to clipboard"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "Кушымта папкасын ачу",
           "openCoreDir": "Ядро сакланган папканы ачу",
           "openLogsDir": "Логлар папкасын ачу",
-          "checkUpdates": "Яңартуларны тикшерү",
           "openDevTools": "Разработчик коралларын ачу",
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "Чыгу",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "Тоташуларны автоматик ябу",
         "autoSwitchSelectorGroup": "Select төркемен автоматик күчерү",
-        "autoCheckUpdate": "Яңартуларны автоматик тикшерү",
         "enableBuiltinEnhanced": "Эчке камилләштерүне кабызу",
         "proxyLayoutColumns": "Прокси күрсәтү баганалары саны",
         "autoLogClean": "Логларны автоматик чистарту",
@@ -437,23 +434,6 @@
           "never": "Беркайчан чистартмаска",
           "retainDays": "{{n}} көн саклау"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "Релизлар битенә күчү",
-        "update": "Яңарту"
-      },
-      "messages": {
-        "available": "Яңа версия бар"
-      },
-      "alerts": {
-        "note": "Искәрмә",
-        "tip": "Киңәш",
-        "important": "Мөһим",
-        "warning": "Кисәтү",
-        "caution": "Игътибар"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

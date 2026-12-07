@@ -60,6 +60,19 @@ pub async fn proxybridge_disable() -> CmdResult<ProxyBridgeStatus> {
     }
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn proxybridge_logs() -> CmdResult<String> {
+    #[cfg(not(target_os = "linux"))]
+    {
+        Err(unsupported())
+    }
+    #[cfg(target_os = "linux")]
+    {
+        proxybridge::logs().await.map_err(failure)
+    }
+}
+
 #[cfg(not(target_os = "linux"))]
 fn unsupported() -> CommandFailure {
     CommandFailure::coded("PROXYBRIDGE_UNSUPPORTED", "ProxyBridge is only supported on Linux")

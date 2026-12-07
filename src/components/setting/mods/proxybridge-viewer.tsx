@@ -20,6 +20,7 @@ import type { ProxyBridgeRule, ProxyBridgeStatus } from '@/services/bindings'
 import {
   proxybridgeApply,
   proxybridgeDisable,
+  proxybridgeLogs,
   proxybridgeProbe,
 } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
@@ -47,6 +48,12 @@ const emptyRule = (): RuleDraft => ({
   targetPorts: '',
   protocol: 'TCP',
 })
+
+const LOG_TAIL_LINES = 200
+const ANSI_ESCAPE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+
+const tailLines = (log: string) =>
+  log.replace(ANSI_ESCAPE, '').split('\n').slice(-LOG_TAIL_LINES).join('\n')
 
 const splitValues = (value: string) =>
   value
@@ -113,6 +120,7 @@ export function ProxyBridgeViewer({ ref }: { ref?: Ref<DialogRef> }) {
     (verge?.proxybridge_rules ?? []).map(toDraft),
   )
   const [status, setStatus] = useState<ProxyBridgeStatus | null>(null)
+  const [logs, setLogs] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const refreshStatus = async () => {
@@ -124,11 +132,21 @@ export function ProxyBridgeViewer({ ref }: { ref?: Ref<DialogRef> }) {
     }
   }
 
+  const refreshLogs = async () => {
+    try {
+      setLogs(tailLines(await proxybridgeLogs()))
+    } catch (err) {
+      setLogs(null)
+      showNotice.error('settings.modals.proxyBridge.messages.logFailed', err)
+    }
+  }
+
   useSettingDialog(ref, 'proxybridge-viewer', open, () => ({
     open: () => {
       setOpen(true)
       setEnabled(verge?.proxybridge_enabled ?? false)
       setDrafts((verge?.proxybridge_rules ?? []).map(toDraft))
+      setLogs(null)
       void refreshStatus()
     },
     close: () => setOpen(false),
@@ -253,6 +271,48 @@ export function ProxyBridgeViewer({ ref }: { ref?: Ref<DialogRef> }) {
           <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
             {statusText(status?.reason ?? null)}
           </Typography>
+        </Box>
+
+        <Box data-setting-target="settings.modals.proxyBridge.fields.logs">
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              mb: 0.5,
+            }}
+          >
+            <Typography variant="subtitle2">
+              {tr('settings.modals.proxyBridge.fields.logs')}
+            </Typography>
+            <Button size="small" onClick={refreshLogs} disabled={busy}>
+              {tr(
+                logs === null
+                  ? 'settings.modals.proxyBridge.actions.showLogs'
+                  : 'settings.modals.proxyBridge.actions.refreshLogs',
+              )}
+            </Button>
+          </Box>
+          {logs !== null && (
+            <Box
+              component="pre"
+              sx={{
+                m: 0,
+                p: 1,
+                maxHeight: 220,
+                overflow: 'auto',
+                bgcolor: 'action.hover',
+                borderRadius: 1,
+                fontSize: 12,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-all',
+              }}
+            >
+              {logs === ''
+                ? tr('settings.modals.proxyBridge.messages.noLogs')
+                : logs}
+            </Box>
+          )}
         </Box>
 
         <ListItem

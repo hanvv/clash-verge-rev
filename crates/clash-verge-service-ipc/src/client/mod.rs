@@ -388,6 +388,18 @@ pub async fn stop_proxybridge(
 }
 
 /// Requires [`ProtocolInfo::supports_proxybridge`].
+pub async fn proxybridge_logs(credentials: &OwnerCredentials, session: &OwnerSessionProof) -> Result<Response<String>> {
+    protected_call(
+        Verb::Get,
+        IpcCommand::ProxyBridgeLogs,
+        credentials,
+        Some(session),
+        (),
+        None,
+    )
+    .await
+}
+
 pub async fn proxybridge_status(
     credentials: &OwnerCredentials,
     session: &OwnerSessionProof,

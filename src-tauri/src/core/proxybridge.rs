@@ -113,6 +113,23 @@ pub(crate) async fn disable() -> PbResult<ProxyBridgeStatus> {
     })
 }
 
+/// Returns the helper's own output, which is the only place its failures are explained.
+pub(crate) async fn logs() -> PbResult<String> {
+    let (credentials, session) = service_context().await?;
+    let response = clash_verge_service_ipc::proxybridge_logs(&credentials, &session)
+        .await
+        .map_err(|error| failure(IPC, format!("failed to read the ProxyBridge log: {error:#}")))?;
+    let encoded = response_data(
+        response.code,
+        response.message,
+        response.data,
+        "read the ProxyBridge log",
+    )?;
+    let content = crate::core::service::decode_hex(&encoded)
+        .map_err(|error| failure(IPC, format!("service returned a malformed ProxyBridge log: {error:#}")))?;
+    Ok(String::from_utf8_lossy(&content).into_owned())
+}
+
 /// Convergence for core readiness, the enable toggle and mixed-port changes.
 ///
 /// Failures are logged instead of propagated: core readiness and configuration patches must not

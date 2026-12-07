@@ -56,7 +56,6 @@
         "osInfo": "Informações do SO",
         "autoLaunch": "Início automático",
         "runningMode": "Modo de execução",
-        "lastCheckUpdate": "Última verificação de atualização",
         "vergeVersion": "Versão do Verge"
       },
       "actions": {

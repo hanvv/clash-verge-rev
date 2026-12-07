@@ -6,7 +6,6 @@ import { debugLog } from '@/utils/debug'
 
 import { commands } from './bindings'
 import type {
-  DownloadEvent,
   JsonValue,
   ListenerProbe,
   ProxyBridgeConfig,
@@ -271,6 +270,10 @@ export async function proxybridgeDisable() {
   return commands.proxybridgeDisable()
 }
 
+export async function proxybridgeLogs() {
+  return commands.proxybridgeLogs()
+}
+
 export async function getAutoProxy() {
   try {
     debugLog('[API] 开始调用 get_auto_proxy')
@@ -304,19 +307,6 @@ export async function upgradeClashCore(force = false) {
 
 export async function restartApp() {
   return commands.restartApp()
-}
-
-export async function installUpdate(
-  version: string,
-  onEvent: (event: DownloadEvent) => void,
-) {
-  const channel = new Channel<DownloadEvent>()
-  channel.onmessage = onEvent
-  return commands.installUpdate(version, channel)
-}
-
-export async function cancelUpdateDownload() {
-  return commands.cancelUpdateDownload()
 }
 
 export async function getAppDir() {

@@ -36,7 +36,7 @@ struct RunningHelper {
 static CHILD: Lazy<Mutex<Option<RunningHelper>>> = Lazy::new(|| Mutex::new(None));
 
 #[cfg(target_os = "linux")]
-const HELPER_LOG_FILE: &str = "proxybridge.log";
+pub(crate) const HELPER_LOG_FILE: &str = "proxybridge.log";
 /// Rotated once, so the helper can never grow its log without bound.
 #[cfg(target_os = "linux")]
 const HELPER_LOG_LIMIT_BYTES: u64 = 1 << 20;

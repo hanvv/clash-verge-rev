@@ -172,7 +172,6 @@ export interface TranslationResources {
           }
           fields: {
             autoLaunch: string
-            lastCheckUpdate: string
             osInfo: string
             runningMode: string
             vergeVersion: string
@@ -738,7 +737,6 @@ export interface TranslationResources {
             }
             fields: {
               backupSetting: string
-              checkUpdates: string
               exit: string
               exportDiagnostics: string
               liteModeSettings: string
@@ -750,7 +748,6 @@ export interface TranslationResources {
               vergeVersion: string
             }
             notifications: {
-              latestVersion: string
               versionCopied: string
             }
             title: string
@@ -1157,7 +1154,6 @@ export interface TranslationResources {
             appLogLevel: string
             appLogMaxCount: string
             appLogMaxSize: string
-            autoCheckUpdate: string
             autoCloseConnections: string
             autoDelayDetection: string
             autoDelayDetectionInterval: string
@@ -1197,11 +1193,14 @@ export interface TranslationResources {
           actions: {
             addRule: string
             disable: string
+            refreshLogs: string
             removeRule: string
+            showLogs: string
           }
           fields: {
             action: string
             enable: string
+            logs: string
             processName: string
             protocol: string
             rule: string
@@ -1213,6 +1212,8 @@ export interface TranslationResources {
             disabled: string
             disableFailed: string
             enabled: string
+            logFailed: string
+            noLogs: string
             noRules: string
             probeFailed: string
             saved: string
@@ -1295,23 +1296,6 @@ export interface TranslationResources {
             dnsHijack: string
             dnsMode: string
           }
-        }
-        update: {
-          actions: {
-            goToRelease: string
-            update: string
-          }
-          alerts: {
-            caution: string
-            important: string
-            note: string
-            tip: string
-            warning: string
-          }
-          messages: {
-            available: string
-          }
-          title: string
         }
         webUI: {
           actions: {
@@ -1563,7 +1547,6 @@ export interface TranslationResources {
           importSuccess: string
           importWithClashProxy: string
           saved: string
-          updateAvailable: string
         }
         validation: {
           config: {

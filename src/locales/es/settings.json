@@ -191,7 +191,6 @@
           "copyVersion": "Copy Version"
         },
         "notifications": {
-          "latestVersion": "Actualmente está en la última versión",
           "versionCopied": "Version copied to clipboard"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "Directorio de configuración",
           "openCoreDir": "Directorio del núcleo",
           "openLogsDir": "Directorio de registros",
-          "checkUpdates": "Comprobar actualizaciones",
           "openDevTools": "Abrir herramientas de desarrollo",
           "liteModeSettings": "Configuración del modo ligero",
           "exit": "Salir",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "Cerrar conexiones automáticamente",
         "autoSwitchSelectorGroup": "Cambiar grupo select automáticamente",
-        "autoCheckUpdate": "Comprobar actualizaciones automáticamente",
         "enableBuiltinEnhanced": "Habilitar funciones mejoradas integradas",
         "proxyLayoutColumns": "Número de columnas en la disposición de la página de proxy",
         "autoLogClean": "Limpiar registros automáticamente",
@@ -437,23 +434,6 @@
           "never": "No limpiar",
           "retainDays": "Retener {{n}} días"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "Ir a la página de lanzamiento",
-        "update": "Actualizar"
-      },
-      "messages": {
-        "available": "Hay una nueva versión disponible"
-      },
-      "alerts": {
-        "note": "Nota",
-        "tip": "Consejo",
-        "important": "Importante",
-        "warning": "Advertencia",
-        "caution": "Precaución"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

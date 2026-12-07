@@ -191,7 +191,6 @@
           "copyVersion": "Copy Version"
         },
         "notifications": {
-          "latestVersion": "Currently on the Latest Version",
           "versionCopied": "Version copied to clipboard"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "Open Conf Dir",
           "openCoreDir": "Open Core Dir",
           "openLogsDir": "Open Logs Dir",
-          "checkUpdates": "Check for Updates",
           "openDevTools": "Dev Tools",
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "Exit",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "Auto Close Connections",
         "autoSwitchSelectorGroup": "Auto Switch Select Group",
-        "autoCheckUpdate": "Auto Check Update",
         "enableBuiltinEnhanced": "Enable Builtin Enhanced",
         "proxyLayoutColumns": "Proxy Layout Columns",
         "autoLogClean": "Auto Log Clean",
@@ -437,23 +434,6 @@
           "never": "Never Clean",
           "retainDays": "Retain {{n}} Days"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "Go to Release Page",
-        "update": "Update"
-      },
-      "messages": {
-        "available": "A new version is available"
-      },
-      "alerts": {
-        "note": "Note",
-        "tip": "Tip",
-        "important": "Important",
-        "warning": "Warning",
-        "caution": "Caution"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

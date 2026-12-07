@@ -829,7 +829,7 @@ pub(crate) async fn get_clash_log_snapshot_by_service() -> Result<String> {
     Ok(String::from_utf8_lossy_owned(content))
 }
 
-fn decode_hex(encoded: &str) -> Result<Vec<u8>> {
+pub(crate) fn decode_hex(encoded: &str) -> Result<Vec<u8>> {
     if !encoded.len().is_multiple_of(2) {
         bail!("hex payload has an odd length");
     }

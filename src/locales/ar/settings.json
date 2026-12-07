@@ -191,7 +191,6 @@
           "copyVersion": "Copy Version"
         },
         "notifications": {
-          "latestVersion": "أنت على أحدث إصدار حاليًا",
           "versionCopied": "Version copied to clipboard"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "فتح مجلد التكوين",
           "openCoreDir": "فتح مجلد النواة",
           "openLogsDir": "فتح مجلد السجلات",
-          "checkUpdates": "التحقق من وجود تحديثات",
           "openDevTools": "أدوات المطور",
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "خروج",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "إغلاق الاتصالات تلقائيًا",
         "autoSwitchSelectorGroup": "تبديل مجموعة select تلقائيًا",
-        "autoCheckUpdate": "فحص التحديث تلقائيًا",
         "enableBuiltinEnhanced": "تفعيل التحسين المدمج",
         "proxyLayoutColumns": "أعمدة عرض الوكيل",
         "autoLogClean": "تنظيف السجلات تلقائيًا",
@@ -437,23 +434,6 @@
           "never": "عدم التنظيف أبدًا",
           "retainDays": "الاحتفاظ لمدة {{n}} يومًا"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "الانتقال إلى صفحة الإصدارات",
-        "update": "تحديث"
-      },
-      "messages": {
-        "available": "يتوفّر إصدار جديد"
-      },
-      "alerts": {
-        "note": "ملاحظة",
-        "tip": "نصيحة",
-        "important": "مهم",
-        "warning": "تحذير",
-        "caution": "تنبيه"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

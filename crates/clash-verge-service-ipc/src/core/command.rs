@@ -33,6 +33,8 @@ pub enum IpcCommand {
     ProxyBridgeStop,
     #[strum(serialize = "/proxybridge/status")]
     ProxyBridgeStatus,
+    #[strum(serialize = "/proxybridge/logs")]
+    ProxyBridgeLogs,
     #[strum(serialize = "/magic")]
     Magic,
 }

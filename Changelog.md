@@ -72,6 +72,7 @@
 **🐧 Linux**
 
 - 新增 Linux「应用代理」：为指定程序配置 ProxyBridge 转发规则，由系统服务启动，可限定目标主机与端口
+- 新增 Linux「应用代理」内查看 helper 日志，便于排查转发未生效
 
 </details>
 
@@ -92,5 +93,9 @@
 **🍎 macOS**
 
 - 优化 macOS TUN 模式的系统 DNS，增加阿里和 Cloudflare 地址
+
+**🐧 Linux**
+
+- 优化 Linux 移除应用内更新与「检查更新」入口，避免更新后装回官方版并丢失应用代理
 
 </details>

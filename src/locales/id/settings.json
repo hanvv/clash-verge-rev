@@ -191,7 +191,6 @@
           "copyVersion": "Copy Version"
         },
         "notifications": {
-          "latestVersion": "Saat ini pada Versi Terbaru",
           "versionCopied": "Version copied to clipboard"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "Buka Direktori Konfigurasi",
           "openCoreDir": "Buka Direktori Core",
           "openLogsDir": "Buka Direktori Log",
-          "checkUpdates": "Periksa Pembaruan",
           "openDevTools": "Buka Alat Pengembang",
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "Keluar",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "App Log Max Count",
         "autoCloseConnections": "Tutup Koneksi Otomatis",
         "autoSwitchSelectorGroup": "Alihkan Grup Select Otomatis",
-        "autoCheckUpdate": "Periksa Pembaruan Otomatis",
         "enableBuiltinEnhanced": "Aktifkan Peningkatan Bawaan",
         "proxyLayoutColumns": "Kolom Tata Letak Proksi",
         "autoLogClean": "Pembersihan Log Otomatis",
@@ -437,23 +434,6 @@
           "never": "Jangan Pernah Bersihkan",
           "retainDays": "Simpan {{n}} Hari"
         }
-      }
-    },
-    "update": {
-      "title": "New Version v{{version}}",
-      "actions": {
-        "goToRelease": "Pergi ke Halaman Rilis",
-        "update": "Perbarui"
-      },
-      "messages": {
-        "available": "Versi baru tersedia"
-      },
-      "alerts": {
-        "note": "Catatan",
-        "tip": "Tips",
-        "important": "Penting",
-        "warning": "Peringatan",
-        "caution": "Perhatian"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },

@@ -191,7 +191,6 @@
           "copyVersion": "複製Verge版本號"
         },
         "notifications": {
-          "latestVersion": "目前已是最新版本",
           "versionCopied": "Verge版本已複製到剪貼簿"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "配置目錄",
           "openCoreDir": "內核目錄",
           "openLogsDir": "日誌目錄",
-          "checkUpdates": "檢查更新",
           "openDevTools": "開發人員工具",
           "liteModeSettings": "輕量模式設定",
           "exit": "離開",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "應用程式日誌最大數量",
         "autoCloseConnections": "自動關閉連線",
         "autoSwitchSelectorGroup": "選擇節點時聯動代理組",
-        "autoCheckUpdate": "自動檢查更新",
         "enableBuiltinEnhanced": "內建增強功能",
         "proxyLayoutColumns": "代理頁面欄數",
         "autoLogClean": "自動清理日誌",
@@ -437,23 +434,6 @@
           "never": "不清理",
           "retainDays": "保留 {{n}} 天"
         }
-      }
-    },
-    "update": {
-      "title": "新版本 v{{version}}",
-      "actions": {
-        "goToRelease": "前往發佈頁面",
-        "update": "更新"
-      },
-      "messages": {
-        "available": "有新版本可用"
-      },
-      "alerts": {
-        "note": "備註",
-        "tip": "提示",
-        "important": "重要",
-        "warning": "警告",
-        "caution": "注意"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "目標主機",
         "targetPorts": "目標連接埠",
         "protocol": "協定",
-        "action": "動作"
+        "action": "動作",
+        "logs": "helper 日誌"
       },
       "actions": {
         "addRule": "新增規則",
         "removeRule": "刪除規則",
-        "disable": "停用"
+        "disable": "停用",
+        "showLogs": "檢視",
+        "refreshLogs": "重新整理"
       },
       "validation": {
         "processNameRequired": "程序名稱不能為空",
@@ -698,7 +681,9 @@
         "disabled": "應用代理已停用",
         "toggleFailed": "切換應用代理狀態失敗",
         "disableFailed": "停用應用代理失敗",
-        "probeFailed": "讀取應用代理狀態失敗"
+        "probeFailed": "讀取應用代理狀態失敗",
+        "noLogs": "helper 還沒有輸出",
+        "logFailed": "讀取 helper 日誌失敗"
       }
     }
   },

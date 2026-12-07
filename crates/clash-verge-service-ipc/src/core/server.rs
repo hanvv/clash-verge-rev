@@ -984,6 +984,31 @@ fn create_ipc_router() -> Result<Router> {
                 Ok(status) => ok_json(status),
                 Err(error) => service_unavailable(format!("Failed to read ProxyBridge status: {error:#}")),
             }
+        })
+        .get(IpcCommand::ProxyBridgeLogs.as_ref(), |ctx| async move {
+            trace!("Received ProxyBridgeLogs command");
+            let (request, owner) = match authenticate_request::<AuthenticatedSessionRequest<()>>(&ctx) {
+                ControlFlow::Continue(authenticated) => authenticated,
+                ControlFlow::Break(response) => return response,
+            };
+            if let Err(error) = require_active_session(&owner, &request.session).await {
+                return service_error(error);
+            }
+            let paths = match service_paths() {
+                Ok(paths) => paths,
+                Err(error) => return service_unavailable(format!("Failed to locate service data: {error}")),
+            };
+            let path = paths
+                .for_owner(&owner.identity)
+                .logs_dir()
+                .join(proxybridge::HELPER_LOG_FILE);
+            // A helper that never started has no log yet, which is not an error for the caller.
+            let snapshot = match read_log_snapshot(&path).await {
+                Ok(snapshot) => snapshot,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+                Err(error) => return service_unavailable(format!("Failed to read the ProxyBridge log: {error}")),
+            };
+            ok_json(snapshot)
         });
     Ok(router)
 }

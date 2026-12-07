@@ -191,7 +191,6 @@
           "copyVersion": "复制 Verge 版本号"
         },
         "notifications": {
-          "latestVersion": "当前已是最新版本",
           "versionCopied": "Verge 版本已复制到剪贴板"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "配置目录",
           "openCoreDir": "内核目录",
           "openLogsDir": "日志目录",
-          "checkUpdates": "检查更新",
           "openDevTools": "开发者工具",
           "liteModeSettings": "轻量模式设置",
           "exit": "退出",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "应用日志最大数量",
         "autoCloseConnections": "自动关闭连接",
         "autoSwitchSelectorGroup": "选择节点时联动代理组",
-        "autoCheckUpdate": "自动检查更新",
         "enableBuiltinEnhanced": "内置增强功能",
         "proxyLayoutColumns": "代理页布局列数",
         "autoLogClean": "自动清理日志",
@@ -437,23 +434,6 @@
           "never": "不清理",
           "retainDays": "保留 {{n}} 天"
         }
-      }
-    },
-    "update": {
-      "title": "新版本 v{{version}}",
-      "actions": {
-        "goToRelease": "前往发布页",
-        "update": "更新"
-      },
-      "messages": {
-        "available": "有新版本可用"
-      },
-      "alerts": {
-        "note": "备注",
-        "tip": "提示",
-        "important": "重要",
-        "warning": "警告",
-        "caution": "注意"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "目标主机",
         "targetPorts": "目标端口",
         "protocol": "协议",
-        "action": "动作"
+        "action": "动作",
+        "logs": "helper 日志"
       },
       "actions": {
         "addRule": "添加规则",
         "removeRule": "删除规则",
-        "disable": "停用"
+        "disable": "停用",
+        "showLogs": "查看",
+        "refreshLogs": "刷新"
       },
       "validation": {
         "processNameRequired": "进程名不能为空",
@@ -698,7 +681,9 @@
         "disabled": "应用代理已停用",
         "toggleFailed": "切换应用代理状态失败",
         "disableFailed": "停用应用代理失败",
-        "probeFailed": "读取应用代理状态失败"
+        "probeFailed": "读取应用代理状态失败",
+        "noLogs": "helper 还没有输出",
+        "logFailed": "读取 helper 日志失败"
       }
     }
   },

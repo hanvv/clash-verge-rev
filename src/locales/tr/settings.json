@@ -191,7 +191,6 @@
           "copyVersion": "Sürümü Kopyala"
         },
         "notifications": {
-          "latestVersion": "Şu Anda En Son Sürümdesiniz",
           "versionCopied": "Sürüm panoya kopyalandı"
         },
         "fields": {
@@ -200,7 +199,6 @@
           "openConfDir": "Yapılandırma Dizinini Aç",
           "openCoreDir": "Çekirdek Dizinini Aç",
           "openLogsDir": "Günlük Dizinini Aç",
-          "checkUpdates": "Güncellemeleri Kontrol Et",
           "openDevTools": "Geliştirici Araçları",
           "liteModeSettings": "Hafif Mod Ayarları",
           "exit": "Çıkış",
@@ -413,7 +411,6 @@
         "appLogMaxCount": "Uygulama Günlüğü En Fazla Dosya Sayısı",
         "autoCloseConnections": "Bağlantıları Otomatik Kapat",
         "autoSwitchSelectorGroup": "Select Grubunu Otomatik Değiştir",
-        "autoCheckUpdate": "Otomatik Güncelleme Kontrolü",
         "enableBuiltinEnhanced": "Yerleşik Geliştirilmiş Modu Etkinleştir",
         "proxyLayoutColumns": "Vekil Düzeni Sütunları",
         "autoLogClean": "Otomatik Günlük Temizleme",
@@ -437,23 +434,6 @@
           "never": "Asla Temizleme",
           "retainDays": "{{n}} Gün Sakla"
         }
-      }
-    },
-    "update": {
-      "title": "Yeni Sürüm v{{version}}",
-      "actions": {
-        "goToRelease": "Sürüm Sayfasına Git",
-        "update": "Güncelle"
-      },
-      "messages": {
-        "available": "Yeni bir sürüm mevcut"
-      },
-      "alerts": {
-        "note": "Not",
-        "tip": "İpucu",
-        "important": "Önemli",
-        "warning": "Uyarı",
-        "caution": "Dikkat"
       }
     },
     "sysproxy": {
@@ -676,12 +656,15 @@
         "targetHosts": "Target Hosts",
         "targetPorts": "Target Ports",
         "protocol": "Protocol",
-        "action": "Action"
+        "action": "Action",
+        "logs": "Helper Log"
       },
       "actions": {
         "addRule": "Add Rule",
         "removeRule": "Remove Rule",
-        "disable": "Disable"
+        "disable": "Disable",
+        "showLogs": "Show",
+        "refreshLogs": "Refresh"
       },
       "validation": {
         "processNameRequired": "Process name is required",
@@ -698,7 +681,9 @@
         "disabled": "ProxyBridge disabled",
         "toggleFailed": "Failed to change ProxyBridge status",
         "disableFailed": "Failed to disable ProxyBridge",
-        "probeFailed": "Failed to read ProxyBridge status"
+        "probeFailed": "Failed to read ProxyBridge status",
+        "noLogs": "The helper has not written anything yet",
+        "logFailed": "Failed to read the ProxyBridge log"
       }
     }
   },
