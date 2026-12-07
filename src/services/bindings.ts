@@ -121,6 +121,14 @@ export const commands = {
   /**  修改Verge配置 */
   patchVergeConfig: (payload: IVerge_Deserialize) =>
     __TAURI_INVOKE<null>('patch_verge_config', { payload }),
+  proxybridgeProbe: () =>
+    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_probe'),
+  proxybridgeApply: (payload: ProxyBridgeConfig) =>
+    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_apply', {
+      payload,
+    }),
+  proxybridgeDisable: () =>
+    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_disable'),
   testDelay: (url: string) => __TAURI_INVOKE<number>('test_delay', { url }),
   getAppDir: () => __TAURI_INVOKE<string>('get_app_dir'),
   copyIconFile: (path: string, iconInfo: IconInfo) =>
@@ -466,6 +474,8 @@ export type IVerge_Deserialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
+  proxybridge_enabled?: boolean | null
+  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 /**  ### `verge.yaml` schema */
@@ -557,6 +567,8 @@ export type IVerge_Serialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
+  proxybridge_enabled?: boolean | null
+  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type IconInfo = {
@@ -683,6 +695,8 @@ export type PlatformVergeFields_Deserialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
+  proxybridge_enabled?: boolean | null
+  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type PlatformVergeFields_Serialize = {
@@ -692,6 +706,8 @@ export type PlatformVergeFields_Serialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
+  proxybridge_enabled?: boolean | null
+  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type PrfExtra = {
@@ -859,6 +875,39 @@ export type ProfileSelection_Serialize = {
 
 export type ProfileUpdatePayload = {
   uid: string
+}
+
+export type ProxyBridgeConfig = {
+  enabled: boolean
+  rules: ProxyBridgeRule[]
+}
+
+export type ProxyBridgeRule = {
+  processName: string
+  targetHosts: string
+  targetPorts: string
+  protocol: string
+  action: string
+}
+
+export type ProxyBridgeStatus =
+  | ProxyBridgeStatus_Serialize
+  | ProxyBridgeStatus_Deserialize
+
+export type ProxyBridgeStatus_Deserialize = {
+  available: boolean
+  running: boolean
+  active: boolean
+  upstream?: string | null
+  reason?: string | null
+}
+
+export type ProxyBridgeStatus_Serialize = {
+  available: boolean
+  running: boolean
+  active: boolean
+  upstream: string | null
+  reason: string | null
 }
 
 export type ProxyCapabilities = {

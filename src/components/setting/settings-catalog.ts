@@ -55,6 +55,17 @@ const sysproxy = {
   aliases: '代理 PAC bypass 绕过',
 } satisfies GroupDefaults
 
+const proxyBridgeToggleKey =
+  'settings.sections.system.toggles.proxyBridge' as TranslationKey
+const proxyBridgeTitleKey =
+  'settings.modals.proxyBridge.title' as TranslationKey
+
+const proxyBridge = {
+  section: 'settings.sections.system.title',
+  path: proxyBridgeTitleKey,
+  dialog: 'proxybridge-viewer',
+} satisfies GroupDefaults
+
 const clash = {
   section: 'settings.sections.clash.title',
   path: 'settings.sections.clash.title',
@@ -240,6 +251,16 @@ const settingsCatalog: readonly SettingEntry[] = [
   }),
   ...group(system, {
     'settings.sections.system.toggles.systemProxy': 'system proxy 系统代理',
+  }),
+  ...group(proxyBridge, {
+    [proxyBridgeToggleKey]: {
+      id: 'proxybridge-viewer',
+      target: 'settings.modals.proxyBridge.fields.enable',
+      prerequisite: 'settings.modals.proxyBridge.fields.enable',
+      aliases:
+        'proxybridge per process routing process rules linux 代理 进程 路由',
+      platforms: ['linux'],
+    },
   }),
   ...group(sysproxy, {
     'settings.modals.sysproxy.fields.proxyHost': 'proxy host',

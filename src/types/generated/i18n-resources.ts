@@ -1193,6 +1193,53 @@ export interface TranslationResources {
           }
           title: string
         }
+        proxyBridge: {
+          actions: {
+            addRule: string
+            disable: string
+            removeRule: string
+          }
+          fields: {
+            action: string
+            enable: string
+            processName: string
+            protocol: string
+            rule: string
+            rules: string
+            targetHosts: string
+            targetPorts: string
+          }
+          messages: {
+            disabled: string
+            disableFailed: string
+            enabled: string
+            noRules: string
+            probeFailed: string
+            saved: string
+            saveFailed: string
+            toggleFailed: string
+          }
+          prerequisite: string
+          status: {
+            active: string
+            available: string
+            no: string
+            none: string
+            reason: string
+            running: string
+            title: string
+            upstream: string
+            yes: string
+          }
+          title: string
+          validation: {
+            invalidPort: string
+            processNameRequired: string
+            rulesRequired: string
+            targetHostsRequired: string
+            targetPortsRequired: string
+          }
+        }
         sysproxy: {
           actions: {
             editPac: string
@@ -1436,6 +1483,7 @@ export interface TranslationResources {
           }
           title: string
           toggles: {
+            proxyBridge: string
             systemProxy: string
             tunMode: string
           }

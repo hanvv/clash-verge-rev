@@ -13,7 +13,8 @@
       "title": "Настройки системы",
       "toggles": {
         "tunMode": "Режим TUN",
-        "systemProxy": "Системный прокси"
+        "systemProxy": "Системный прокси",
+        "proxyBridge": "ProxyBridge"
       },
       "tooltips": {
         "silentStart": "Запускать программу в фоновом режиме без отображения окна"
@@ -651,6 +652,53 @@
       "fields": {
         "ipAddress": "IP-адрес",
         "macAddress": "MAC-адрес"
+      }
+    },
+    "proxyBridge": {
+      "title": "ProxyBridge",
+      "prerequisite": "ProxyBridge routes traffic from selected Linux processes through the Clash proxy. It requires ProxyBridge to be installed and root privileges to be available.",
+      "status": {
+        "title": "Current Status",
+        "available": "Available",
+        "running": "Daemon running",
+        "active": "Routing active",
+        "upstream": "Upstream",
+        "reason": "Reason",
+        "yes": "Yes",
+        "no": "No",
+        "none": "None"
+      },
+      "fields": {
+        "enable": "Enable ProxyBridge",
+        "rules": "Per-Process Rules",
+        "rule": "Rule",
+        "processName": "Process Name",
+        "targetHosts": "Target Hosts",
+        "targetPorts": "Target Ports",
+        "protocol": "Protocol",
+        "action": "Action"
+      },
+      "actions": {
+        "addRule": "Add Rule",
+        "removeRule": "Remove Rule",
+        "disable": "Disable"
+      },
+      "validation": {
+        "processNameRequired": "Process name is required",
+        "targetHostsRequired": "At least one target host is required",
+        "targetPortsRequired": "At least one target port is required",
+        "invalidPort": "Target ports must be numbers between 1 and 65535",
+        "rulesRequired": "Add at least one rule before enabling ProxyBridge"
+      },
+      "messages": {
+        "noRules": "No rules configured",
+        "saved": "ProxyBridge settings saved",
+        "saveFailed": "Failed to save ProxyBridge settings",
+        "enabled": "ProxyBridge enabled",
+        "disabled": "ProxyBridge disabled",
+        "toggleFailed": "Failed to change ProxyBridge status",
+        "disableFailed": "Failed to disable ProxyBridge",
+        "probeFailed": "Failed to read ProxyBridge status"
       }
     }
   },

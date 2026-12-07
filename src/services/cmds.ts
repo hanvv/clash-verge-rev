@@ -9,6 +9,7 @@ import type {
   DownloadEvent,
   JsonValue,
   ListenerProbe,
+  ProxyBridgeConfig,
   ProxyPortSettings,
   UnlockItem,
   ProxyViewV1_Serialize as ProxyViewV1,
@@ -256,6 +257,18 @@ export async function takeDiscardedKeysNotice() {
 
 export async function getSystemProxy() {
   return commands.getSysProxy()
+}
+
+export async function proxybridgeProbe() {
+  return commands.proxybridgeProbe()
+}
+
+export async function proxybridgeApply(payload: ProxyBridgeConfig) {
+  return commands.proxybridgeApply(payload)
+}
+
+export async function proxybridgeDisable() {
+  return commands.proxybridgeDisable()
 }
 
 export async function getAutoProxy() {

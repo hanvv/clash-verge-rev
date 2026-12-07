@@ -13,7 +13,8 @@
       "title": "系统设置",
       "toggles": {
         "tunMode": "虚拟网卡模式",
-        "systemProxy": "系统代理"
+        "systemProxy": "系统代理",
+        "proxyBridge": "应用代理"
       },
       "tooltips": {
         "silentStart": "程序启动时以后台模式运行，不显示程序面板"
@@ -651,6 +652,53 @@
       "fields": {
         "ipAddress": "IP 地址",
         "macAddress": "MAC 地址"
+      }
+    },
+    "proxyBridge": {
+      "title": "应用代理",
+      "prerequisite": "应用代理会把所选 Linux 程序的流量经 Clash 转发。需要已安装 ProxyBridge，并由系统服务以 root 权限运行。",
+      "status": {
+        "title": "当前状态",
+        "available": "可用",
+        "running": "引擎运行中",
+        "active": "转发已生效",
+        "upstream": "上游代理",
+        "reason": "原因",
+        "yes": "是",
+        "no": "否",
+        "none": "无"
+      },
+      "fields": {
+        "enable": "启用应用代理",
+        "rules": "按进程规则",
+        "rule": "规则",
+        "processName": "进程名",
+        "targetHosts": "目标主机",
+        "targetPorts": "目标端口",
+        "protocol": "协议",
+        "action": "动作"
+      },
+      "actions": {
+        "addRule": "添加规则",
+        "removeRule": "删除规则",
+        "disable": "停用"
+      },
+      "validation": {
+        "processNameRequired": "进程名不能为空",
+        "targetHostsRequired": "至少需要一个目标主机",
+        "targetPortsRequired": "至少需要一个目标端口",
+        "invalidPort": "目标端口必须是 1 到 65535 之间的数字",
+        "rulesRequired": "启用前请至少添加一条规则"
+      },
+      "messages": {
+        "noRules": "尚未配置规则",
+        "saved": "应用代理设置已保存",
+        "saveFailed": "保存应用代理设置失败",
+        "enabled": "应用代理已启用",
+        "disabled": "应用代理已停用",
+        "toggleFailed": "切换应用代理状态失败",
+        "disableFailed": "停用应用代理失败",
+        "probeFailed": "读取应用代理状态失败"
       }
     }
   },

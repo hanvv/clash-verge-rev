@@ -13,7 +13,8 @@
       "title": "系統設定",
       "toggles": {
         "tunMode": "虛擬網路介面卡模式",
-        "systemProxy": "系統代理"
+        "systemProxy": "系統代理",
+        "proxyBridge": "應用代理"
       },
       "tooltips": {
         "silentStart": "程序啟動時以後台模式執行，不顯示程序面板"
@@ -651,6 +652,53 @@
       "fields": {
         "ipAddress": "IP 位址",
         "macAddress": "MAC 位址"
+      }
+    },
+    "proxyBridge": {
+      "title": "應用代理",
+      "prerequisite": "應用代理會把所選 Linux 程式的流量經 Clash 轉送。需要已安裝 ProxyBridge，並由系統服務以 root 權限執行。",
+      "status": {
+        "title": "目前狀態",
+        "available": "可用",
+        "running": "引擎執行中",
+        "active": "轉送已生效",
+        "upstream": "上游代理",
+        "reason": "原因",
+        "yes": "是",
+        "no": "否",
+        "none": "無"
+      },
+      "fields": {
+        "enable": "啟用應用代理",
+        "rules": "按程序規則",
+        "rule": "規則",
+        "processName": "程序名稱",
+        "targetHosts": "目標主機",
+        "targetPorts": "目標連接埠",
+        "protocol": "協定",
+        "action": "動作"
+      },
+      "actions": {
+        "addRule": "新增規則",
+        "removeRule": "刪除規則",
+        "disable": "停用"
+      },
+      "validation": {
+        "processNameRequired": "程序名稱不能為空",
+        "targetHostsRequired": "至少需要一個目標主機",
+        "targetPortsRequired": "至少需要一個目標連接埠",
+        "invalidPort": "目標連接埠必須是 1 到 65535 之間的數字",
+        "rulesRequired": "啟用前請至少新增一條規則"
+      },
+      "messages": {
+        "noRules": "尚未設定規則",
+        "saved": "應用代理設定已儲存",
+        "saveFailed": "儲存應用代理設定失敗",
+        "enabled": "應用代理已啟用",
+        "disabled": "應用代理已停用",
+        "toggleFailed": "切換應用代理狀態失敗",
+        "disableFailed": "停用應用代理失敗",
+        "probeFailed": "讀取應用代理狀態失敗"
       }
     }
   },
