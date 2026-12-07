@@ -47,6 +47,18 @@ const ARCH_MAP = {
   'loongarch64-unknown-linux-gnu': 'loong64',
 }
 
+const PROXY_BRIDGE_TAG = 'v4.1.0_Linux'
+const PROXY_BRIDGE_RELEASE = {
+  'x86_64-unknown-linux-gnu': {
+    arch: 'x64',
+    sha256: '761fa0bdcf58c5ece01747321ded7a7cae457f4db4adabde258d0f29c679bb8f',
+  },
+  'aarch64-unknown-linux-gnu': {
+    arch: 'arm64',
+    sha256: 'e12f1c04391882f7e9b2cb5e3f6aa4893c5f2e6899f0afc9c912e585b21a08b8',
+  },
+}
+
 const arg1 = process.argv.slice(2)[0]
 const arg2 = process.argv.slice(2)[1]
 const target = arg1 === '--force' || arg1 === '-f' ? arg2 : arg1
@@ -572,6 +584,52 @@ async function findExtractedFile(dir, fileName) {
   return null
 }
 
+async function resolveProxyBridge() {
+  const release = PROXY_BRIDGE_RELEASE[SIDECAR_HOST]
+  if (!release) {
+    log_info(`skip "proxybridge": unsupported target ${SIDECAR_HOST}`)
+    return
+  }
+
+  const archiveFile = `ProxyBridge-Linux-${release.arch}-${PROXY_BRIDGE_TAG}.tar.gz`
+  const downloadURL = `https://github.com/InterceptSuite/ProxyBridge/releases/download/${PROXY_BRIDGE_TAG}/${archiveFile}`
+  const targetFile = `proxybridge-${SIDECAR_HOST}`
+  const targetPath = path.join(RESOURCES_DIR, targetFile)
+  const tempDir = path.join(TEMP_DIR, 'proxybridge')
+  const tempArchive = path.join(tempDir, archiveFile)
+
+  await fsp.mkdir(tempDir, { recursive: true })
+  try {
+    await downloadFile(downloadURL, tempArchive)
+    const archiveHash = await calculateFileHash(tempArchive)
+    if (archiveHash !== release.sha256) {
+      throw new Error(
+        `SHA-256 mismatch for ${archiveFile}: expected ${release.sha256}, got ${archiveHash}`,
+      )
+    }
+
+    await extract({ cwd: tempDir, file: tempArchive })
+    const extractedBinary = await findExtractedFile(tempDir, 'ProxyBridge')
+    if (!extractedBinary) {
+      throw new Error(`Expected binary ProxyBridge not found in ${archiveFile}`)
+    }
+
+    if (!(await hasFileChanged(extractedBinary, targetPath))) {
+      await fsp.chmod(targetPath, 0o755)
+      log_success(`"${targetFile}" already exists, skipping`)
+      return
+    }
+
+    await fsp.mkdir(RESOURCES_DIR, { recursive: true })
+    await fsp.copyFile(extractedBinary, targetPath)
+    await fsp.chmod(targetPath, 0o755)
+    await updateHashCache(targetPath)
+    log_success(`Extracted proxybridge file: ${targetFile}`)
+  } finally {
+    await fsp.rm(tempDir, { recursive: true, force: true })
+  }
+}
+
 async function resolveServiceBundle() {
   const files = SERVICE_BINARIES.map((name) => {
     const info = serviceFileInfo(name)
@@ -744,6 +802,12 @@ const tasks = [
   { name: 'core_hashes', func: resolveCoreHashes, retry: 1, winOnly: true },
   { name: 'plugin', func: resolvePlugin, retry: 5, winOnly: true },
   { name: 'service', func: resolveServiceBundle, retry: 5 },
+  {
+    name: 'proxybridge',
+    func: resolveProxyBridge,
+    retry: 5,
+    linuxOnly: true,
+  },
   { name: 'mmdb', func: resolveMmdb, retry: 5 },
   { name: 'asn_mmdb', func: resolveASNMmdb, retry: 5 },
   { name: 'geosite', func: resolveGeosite, retry: 5 },

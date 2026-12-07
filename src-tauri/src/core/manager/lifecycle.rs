@@ -614,6 +614,9 @@ impl CoreManager {
         // tell the window when a background apply lands
         Handle::refresh_verge();
         crate::core::notification::retire_sidecar_failure();
+        // The service stops the helper on every core stop, so core readiness is where it returns.
+        #[cfg(target_os = "linux")]
+        crate::core::proxybridge::reconcile().await;
         Ok(())
     }
 

@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Effect {
     RestartCore,
+    AppProxy,
     ClashConfig,
     Autostart,
     Language,
@@ -125,7 +126,7 @@ verge_registry! {
     verge_tproxy_port => [RestartCore];
     #[cfg(target_os = "linux")]
     verge_tproxy_enabled => [RestartCore];
-    verge_mixed_port => [RestartCore];
+    verge_mixed_port => [RestartCore, AppProxy];
     verge_socks_port => [RestartCore];
     verge_socks_enabled => [RestartCore];
     verge_port => [RestartCore];
@@ -142,6 +143,10 @@ verge_registry! {
     enable_hover_jump_navigator => NoEffect;
     hover_jump_navigator_delay => NoEffect;
     enable_external_controller => [RestartCore];
+    #[cfg(target_os = "linux")]
+    proxybridge_enabled => [AppProxy];
+    #[cfg(target_os = "linux")]
+    proxybridge_rules => [AppProxy];
 }
 
 pub(super) fn clash_effects(patch: &serde_yaml_ng::Mapping) -> EffectPlan {
@@ -194,7 +199,7 @@ mod tests {
         let cases: [(IVerge, &[Effect]); 9] = [
             (
                 verge_patch(|p| p.verge_mixed_port = Some(27899)),
-                &[Effect::RestartCore],
+                &[Effect::RestartCore, Effect::AppProxy],
             ),
             (
                 verge_patch(|p| p.language = Some("zh".into())),
@@ -238,6 +243,18 @@ mod tests {
                 "patch mapping drifted for {expected:?}"
             );
         }
+
+        // The helper follows the stored selection, so both fields converge through the same effect.
+        #[cfg(target_os = "linux")]
+        assert_eq!(
+            verge_effects(&verge_patch(|p| p.proxybridge_enabled = Some(true))).before_commit,
+            std::iter::once(Effect::AppProxy).collect::<Effects>()
+        );
+        #[cfg(target_os = "linux")]
+        assert_eq!(
+            verge_effects(&verge_patch(|p| p.proxybridge_rules = Some(Vec::new()))).before_commit,
+            std::iter::once(Effect::AppProxy).collect::<Effects>()
+        );
 
         let tun = verge_patch(|p| p.enable_tun_mode = Some(true));
         #[cfg(target_os = "linux")]

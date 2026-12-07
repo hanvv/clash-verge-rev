@@ -48,6 +48,15 @@ async fn ensure_effect(
         Effect::RestartCore => {
             ensure_restart(manager).await?;
         }
+        Effect::AppProxy =>
+        {
+            #[cfg(target_os = "linux")]
+            if patch.proxybridge_rules.is_some() {
+                crate::core::proxybridge::reapply().await;
+            } else {
+                crate::core::proxybridge::reconcile().await;
+            }
+        }
         Effect::ClashConfig => {
             manager.update_config_in_patch(update).await?;
         }
