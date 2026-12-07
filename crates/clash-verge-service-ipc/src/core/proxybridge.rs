@@ -86,9 +86,8 @@ pub(crate) async fn start(owner: &AuthenticatedOwner, body: &ProxyBridgeStartReq
         .with_context(|| format!("failed to secure ProxyBridge runtime directory {runtime_dir:?}"))?;
     write_profile(&profile_path, &body.profile).await?;
     let logs_dir = paths.for_owner(&owner.identity).logs_dir();
-    fs::create_dir_all(&logs_dir)
-        .await
-        .with_context(|| format!("failed to create ProxyBridge log directory {logs_dir:?}"))?;
+    crate::core::unix_security::ensure_private_service_directory(&logs_dir)
+        .with_context(|| format!("failed to secure ProxyBridge log directory {logs_dir:?}"))?;
     let log = open_helper_log(&logs_dir).await?;
 
     if let Some(running) = guard.take() {
