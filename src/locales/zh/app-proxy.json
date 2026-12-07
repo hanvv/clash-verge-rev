@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "应用代理",
+    "description": "让你选中的应用通过 Clash 转发流量。应用在重新连接之前会保持原有线路。"
+  },
+  "status": {
+    "running": "运行中",
+    "stopped": "已停止",
+    "pid": "进程 {{pid}}",
+    "unsupported": "按应用代理需要支持 helper 的 Clash Verge 服务。当前运行模式无法启动它。",
+    "noSelection": "至少选择一个应用才能开始转发。"
+  },
+  "enable": "启用按应用代理",
+  "search": "搜索应用",
+  "available": "运行中的应用",
+  "selected": "已选应用",
+  "empty": "没有匹配该搜索的应用。",
+  "apply": "应用",
+  "applied": "已应用应用选择。",
+  "restartHint": "规则仅对新连接生效。已在运行的应用需要重启才能切换线路。",
+  "unavailable": "不可用",
+  "logs": "helper 日志",
+  "logsEmpty": "helper 还没有输出"
+}

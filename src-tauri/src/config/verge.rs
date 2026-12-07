@@ -1,4 +1,4 @@
-use crate::config::{Config, ProxyBridgeRule};
+use crate::config::Config;
 use crate::{
     config::{DEFAULT_PAC, deserialize_encrypted, patch_opt_field, serialize_encrypted},
     constants::network,
@@ -205,14 +205,6 @@ pub struct IVerge {
     pub hover_jump_navigator_delay: Option<u64>,
 
     pub enable_external_controller: Option<bool>,
-
-    #[cfg(target_os = "linux")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proxybridge_enabled: Option<bool>,
-
-    #[cfg(target_os = "linux")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proxybridge_rules: Option<Vec<ProxyBridgeRule>>,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, specta::Type)]
@@ -493,10 +485,6 @@ impl IVerge {
         patch_opt_field!(self, patch, enable_dns_settings);
         patch_opt_field!(self, patch, home_cards);
         patch_opt_field!(self, patch, enable_external_controller);
-        #[cfg(target_os = "linux")]
-        patch_opt_field!(self, patch, proxybridge_enabled);
-        #[cfg(target_os = "linux")]
-        patch_opt_field!(self, patch, proxybridge_rules);
     }
 
     pub fn get_log_level(&self) -> LevelFilter {

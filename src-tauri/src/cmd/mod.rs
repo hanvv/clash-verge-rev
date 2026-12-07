@@ -93,6 +93,7 @@ pub fn proxy_aware_error(error: &anyhow::Error) -> CommandFailure {
 
 // Command modules
 pub mod app;
+pub mod app_proxy;
 pub mod backup;
 pub mod clash;
 pub mod lightweight;
@@ -101,7 +102,6 @@ pub mod media_unlock_checker;
 pub mod network;
 pub mod profile;
 pub mod proxy;
-pub mod proxybridge;
 pub mod runtime;
 pub mod save_profile;
 pub mod service;
@@ -113,6 +113,7 @@ pub mod webdav;
 
 // Re-export all command functions for backwards compatibility
 pub use app::*;
+pub use app_proxy::*;
 pub use backup::*;
 pub use clash::*;
 pub use lightweight::*;
@@ -121,7 +122,6 @@ pub use media_unlock_checker::*;
 pub use network::*;
 pub use profile::*;
 pub use proxy::*;
-pub use proxybridge::*;
 pub use runtime::*;
 pub use save_profile::*;
 pub use service::*;

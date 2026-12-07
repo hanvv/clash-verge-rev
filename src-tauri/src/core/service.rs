@@ -108,6 +108,8 @@ struct ActiveServiceSession {
     supports_runtime_staging: bool,
     supports_runtime_file_read: bool,
     supports_runtime_geo_read: bool,
+    #[cfg(target_os = "linux")]
+    supports_proxybridge: bool,
 }
 
 fn generate_service_session_token() -> Result<String> {
@@ -152,6 +154,15 @@ fn active_service_supports_runtime_geo_read() -> bool {
         .is_some_and(|session| session.supports_runtime_geo_read)
 }
 
+/// Returns false unless the active Service session can start the ProxyBridge helper.
+#[cfg(target_os = "linux")]
+pub(crate) fn active_service_supports_proxybridge() -> bool {
+    ACTIVE_SERVICE_SESSION
+        .lock()
+        .as_ref()
+        .is_some_and(|session| session.supports_proxybridge)
+}
+
 pub(crate) fn clear_active_service_session() {
     ACTIVE_SERVICE_SESSION.lock().take();
 }
@@ -161,6 +172,7 @@ struct ServiceCapabilities {
     runtime_staging: bool,
     runtime_file_read: bool,
     runtime_geo_read: bool,
+    proxybridge: bool,
 }
 
 impl ServiceCapabilities {
@@ -169,6 +181,7 @@ impl ServiceCapabilities {
             runtime_staging: info.supports_runtime_staging(),
             runtime_file_read: info.supports_runtime_file_read(),
             runtime_geo_read: info.supports_runtime_geo_read(),
+            proxybridge: info.supports_proxybridge(),
         }
     }
 }
@@ -752,6 +765,8 @@ pub(super) async fn start_with_existing_service(config_file: &Path) -> Result<()
         supports_runtime_staging: capabilities.runtime_staging,
         supports_runtime_file_read: capabilities.runtime_file_read,
         supports_runtime_geo_read: capabilities.runtime_geo_read,
+        #[cfg(target_os = "linux")]
+        supports_proxybridge: capabilities.proxybridge,
     });
 
     // PAC follows the Running Mode; the caller opens it via `core_started(Service)`.

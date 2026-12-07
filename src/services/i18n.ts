@@ -99,6 +99,7 @@ type LocaleModule = {
 }
 
 const STARTUP_LANGUAGE_SECTIONS = [
+  'app-proxy',
   'layout',
   'home',
   'shared',

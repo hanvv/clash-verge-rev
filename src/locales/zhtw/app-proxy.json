@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "應用程式代理",
+    "description": "讓你選取的應用程式透過 Clash 轉送流量。應用程式在重新連線之前會保持原本的路由。"
+  },
+  "status": {
+    "running": "執行中",
+    "stopped": "已停止",
+    "pid": "處理程序 {{pid}}",
+    "unsupported": "依應用程式代理需要支援 helper 的 Clash Verge 服務。目前執行模式無法啟動它。",
+    "noSelection": "至少選擇一個應用程式才能開始轉送。"
+  },
+  "enable": "啟用依應用程式代理",
+  "search": "搜尋應用程式",
+  "available": "執行中的應用程式",
+  "selected": "已選應用程式",
+  "empty": "沒有符合此搜尋的應用程式。",
+  "apply": "套用",
+  "applied": "已套用應用程式選擇。",
+  "restartHint": "規則僅對新連線生效。已在執行的應用程式需要重新啟動才能切換路由。",
+  "unavailable": "無法使用",
+  "logs": "helper 日誌",
+  "logsEmpty": "helper 還沒有輸出"
+}

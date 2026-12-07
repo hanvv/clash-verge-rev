@@ -1,11 +1,12 @@
+//! Drives the Service-owned ProxyBridge helper over the IPC channel.
+
 use crate::{
-    cmd::proxybridge::{ProxyBridgeConfig, ProxyBridgeStatus},
-    config::{Config, IVerge, ProxyBridgeRule},
-    core::{owner_identity::current_owner_credentials, service::active_service_session},
-    feat,
+    core::{
+        owner_identity::current_owner_credentials,
+        service::{active_service_session, active_service_supports_proxybridge},
+    },
     utils::dirs::app_resources_dir,
 };
-use clash_verge_logging::{Type, logging};
 use clash_verge_service_ipc::{OwnerCredentials, OwnerSessionProof, ProxyBridgeStartRequest, ServiceErrorCode};
 use serde_json::{Value, json};
 use std::{fmt::Display, path::PathBuf, sync::Arc};
@@ -15,7 +16,6 @@ const NOT_INSTALLED: &str = "PROXYBRIDGE_NOT_INSTALLED";
 const UNAUTHORIZED: &str = "PROXYBRIDGE_UNAUTHORIZED";
 const NOT_READY: &str = "PROXYBRIDGE_NOT_READY";
 const IPC: &str = "PROXYBRIDGE_IPC";
-const INVALID_RULE: &str = "PROXYBRIDGE_INVALID_RULE";
 const UNTRUSTED_BINARY: &str = "PROXYBRIDGE_UNTRUSTED";
 const EXITED: &str = "PROXYBRIDGE_EXITED";
 
@@ -38,84 +38,76 @@ impl Display for ProxyBridgeError {
 
 impl std::error::Error for ProxyBridgeError {}
 
-type PbResult<T> = std::result::Result<T, ProxyBridgeError>;
+pub(crate) type PbResult<T> = std::result::Result<T, ProxyBridgeError>;
 
-/// What the service reports about its helper, before mixing in the local configuration.
-struct HelperState {
-    running: bool,
-    upstream_port: Option<u16>,
+/// The helper as the Service sees it.
+pub(crate) struct HelperState {
+    pub(crate) running: bool,
+    pub(crate) pid: Option<u32>,
+    pub(crate) upstream_port: Option<u16>,
 }
 
-pub(crate) async fn probe() -> PbResult<ProxyBridgeStatus> {
-    let helper = helper_state().await?;
-    let enabled = Config::verge().await.latest_arc().proxybridge_enabled.unwrap_or(false);
-    let port = mixed_port().await;
-    let reason = if !enabled {
-        Some("ProxyBridge is disabled".into())
-    } else if !helper.running {
-        Some("ProxyBridge engine is not running".into())
-    } else {
-        None
-    };
-
-    Ok(ProxyBridgeStatus {
-        available: true,
-        running: helper.running,
-        active: enabled && helper.running,
-        upstream: enabled.then(|| upstream(port)),
-        reason,
-    })
-}
-
-/// Applies `config`: starts or stops the helper and records the selection, so the choice survives
-/// restarts.
-pub(crate) async fn apply(config: &ProxyBridgeConfig) -> PbResult<ProxyBridgeStatus> {
-    validate_rules(&config.rules)?;
-    let port = mixed_port().await;
-    let status = if config.enabled {
-        start(&config.rules, port).await?
-    } else {
-        stop().await?
-    };
-
-    let patch = IVerge {
-        proxybridge_enabled: Some(config.enabled),
-        proxybridge_rules: Some(config.rules.clone()),
-        ..Default::default()
-    };
-    persist(&patch).await?;
-
-    Ok(ProxyBridgeStatus {
-        available: true,
+/// Reads the helper state without touching it.
+pub(crate) async fn status() -> PbResult<HelperState> {
+    let (credentials, session) = service_context()?;
+    let response = clash_verge_service_ipc::proxybridge_status(&credentials, &session)
+        .await
+        .map_err(|error| failure(IPC, format!("failed to query ProxyBridge status: {error:#}")))?;
+    let status = response_data(
+        response.code,
+        response.message,
+        response.data,
+        "query ProxyBridge status",
+    )?;
+    Ok(HelperState {
         running: status.running,
-        active: config.enabled && status.running,
-        upstream: config.enabled.then(|| upstream(port)),
-        reason: None,
+        pid: status.pid,
+        upstream_port: status.upstream_port,
     })
 }
 
-/// Stops the helper and records that it is off.
-pub(crate) async fn disable() -> PbResult<ProxyBridgeStatus> {
-    let status = stop().await?;
+/// Writes the profile that routes `processes` and (re)starts the helper on it.
+///
+/// The engine applies rules to new connections only, so a restart is the only way to change them.
+pub(crate) async fn start(processes: &[String], port: u16) -> PbResult<HelperState> {
+    let profile = build_profile(processes, port)?;
+    let binary_path = bundled_binary_path()?;
+    let (credentials, session) = service_context()?;
 
-    let patch = IVerge {
-        proxybridge_enabled: Some(false),
-        ..Default::default()
+    let request = ProxyBridgeStartRequest {
+        binary_path: binary_path.to_string_lossy().into_owned(),
+        profile,
+        upstream_port: port,
     };
-    persist(&patch).await?;
+    let response = clash_verge_service_ipc::start_proxybridge(&credentials, &session, &request)
+        .await
+        .map_err(|error| failure(IPC, format!("failed to start ProxyBridge: {error:#}")))?;
+    let status = response_data(response.code, response.message, response.data, "start ProxyBridge")?;
+    if !status.running {
+        return Err(failure(
+            EXITED,
+            "ProxyBridge exited immediately after start; see the helper log",
+        ));
+    }
 
-    Ok(ProxyBridgeStatus {
-        available: true,
-        running: status.running,
-        active: false,
-        upstream: None,
-        reason: None,
+    Ok(HelperState {
+        running: true,
+        pid: status.pid,
+        upstream_port: status.upstream_port,
     })
+}
+
+pub(crate) async fn stop() -> PbResult<()> {
+    let (credentials, session) = service_context()?;
+    let response = clash_verge_service_ipc::stop_proxybridge(&credentials, &session)
+        .await
+        .map_err(|error| failure(IPC, format!("failed to stop ProxyBridge: {error:#}")))?;
+    response_data(response.code, response.message, response.data, "stop ProxyBridge").map(|_| ())
 }
 
 /// Returns the helper's own output, which is the only place its failures are explained.
 pub(crate) async fn logs() -> PbResult<String> {
-    let (credentials, session) = service_context().await?;
+    let (credentials, session) = service_context()?;
     let response = clash_verge_service_ipc::proxybridge_logs(&credentials, &session)
         .await
         .map_err(|error| failure(IPC, format!("failed to read the ProxyBridge log: {error:#}")))?;
@@ -130,132 +122,14 @@ pub(crate) async fn logs() -> PbResult<String> {
     Ok(String::from_utf8_lossy(&content).into_owned())
 }
 
-/// Convergence for core readiness, the enable toggle and mixed-port changes.
-///
-/// Failures are logged instead of propagated: core readiness and configuration patches must not
-/// depend on the helper being startable.
-pub(crate) async fn reconcile() {
-    if let Err(error) = reconcile_inner().await {
-        logging!(debug, Type::Core, "ProxyBridge reconcile skipped: {error}");
-    }
-}
-
-async fn reconcile_inner() -> PbResult<()> {
-    let helper = helper_state().await?;
-    let (enabled, rules) = selection().await;
-    let wanted = enabled && !rules.is_empty();
-    let port = mixed_port().await;
-
-    if !wanted {
-        if helper.running {
-            stop().await?;
-        }
-        return Ok(());
-    }
-    // Running with a different upstream port means the mixed port moved under a live helper.
-    if helper.running && helper.upstream_port == Some(port) {
-        return Ok(());
-    }
-    start(&rules, port).await.map(|_| ())
-}
-
-/// Rebuilds the helper from the stored selection, without consulting its current state.
-///
-/// Used after a rule change or a configuration restore, where the running profile is known stale.
-pub(crate) async fn reapply() {
-    if let Err(error) = reapply_inner().await {
-        logging!(debug, Type::Core, "ProxyBridge reapply skipped: {error}");
-    }
-}
-
-async fn reapply_inner() -> PbResult<()> {
-    let (enabled, rules) = selection().await;
-    if !enabled || rules.is_empty() {
-        let helper = helper_state().await?;
-        if helper.running {
-            stop().await?;
-        }
-        return Ok(());
-    }
-    start(&rules, mixed_port().await).await.map(|_| ())
-}
-
-async fn selection() -> (bool, Vec<ProxyBridgeRule>) {
-    let verge = Config::verge().await;
-    let latest = verge.latest_arc();
-    (
-        latest.proxybridge_enabled.unwrap_or(false),
-        latest.proxybridge_rules.clone().unwrap_or_default(),
-    )
-}
-
-async fn helper_state() -> PbResult<HelperState> {
-    let (credentials, session) = service_context().await?;
-    let response = clash_verge_service_ipc::proxybridge_status(&credentials, &session)
-        .await
-        .map_err(|error| failure(IPC, format!("failed to query ProxyBridge status: {error:#}")))?;
-    let status = response_data(
-        response.code,
-        response.message,
-        response.data,
-        "query ProxyBridge status",
-    )?;
-    Ok(HelperState {
-        running: status.running,
-        upstream_port: status.upstream_port,
-    })
-}
-
-async fn start(rules: &[ProxyBridgeRule], port: u16) -> PbResult<ProxyBridgeStatus> {
-    validate_rules(rules)?;
-    let profile = build_profile(rules, port)?;
-    let binary_path = bundled_binary_path()?;
-    let (credentials, session) = service_context().await?;
-
-    let request = ProxyBridgeStartRequest {
-        binary_path: binary_path.to_string_lossy().into_owned(),
-        profile,
-        upstream_port: port,
-    };
-    let response = clash_verge_service_ipc::start_proxybridge(&credentials, &session, &request)
-        .await
-        .map_err(|error| failure(IPC, format!("failed to start ProxyBridge: {error:#}")))?;
-    let status = response_data(response.code, response.message, response.data, "start ProxyBridge")?;
-    if !status.running {
+/// Service mode is a precondition, not a capability we can degrade: the helper must run as root.
+fn service_context() -> PbResult<(OwnerCredentials, Arc<OwnerSessionProof>)> {
+    if !active_service_supports_proxybridge() {
         return Err(failure(
-            EXITED,
-            "ProxyBridge exited immediately after start; see the service log",
+            NOT_READY,
+            "Clash Verge service mode is required: the running mode cannot start ProxyBridge",
         ));
     }
-
-    Ok(ProxyBridgeStatus {
-        available: true,
-        running: true,
-        active: true,
-        upstream: Some(upstream(port)),
-        reason: None,
-    })
-}
-
-async fn stop() -> PbResult<ProxyBridgeStatus> {
-    let (credentials, session) = service_context().await?;
-    let response = clash_verge_service_ipc::stop_proxybridge(&credentials, &session)
-        .await
-        .map_err(|error| failure(IPC, format!("failed to stop ProxyBridge: {error:#}")))?;
-    let status = response_data(response.code, response.message, response.data, "stop ProxyBridge")?;
-
-    Ok(ProxyBridgeStatus {
-        available: true,
-        running: status.running,
-        active: false,
-        upstream: None,
-        reason: None,
-    })
-}
-
-/// Service mode is a precondition, not a capability we can degrade: the helper must run as root.
-async fn service_context() -> PbResult<(OwnerCredentials, Arc<OwnerSessionProof>)> {
-    ensure_service_mode().await?;
     let credentials = current_owner_credentials().map_err(|error| {
         failure(
             NOT_READY,
@@ -269,27 +143,6 @@ async fn service_context() -> PbResult<(OwnerCredentials, Arc<OwnerSessionProof>
         )
     })?;
     Ok((credentials, session))
-}
-
-/// The helper protocol only exists from the revision that accepts it, so an older service must be
-/// rejected up front instead of failing on an unknown route or a missing field.
-async fn ensure_service_mode() -> PbResult<()> {
-    let response = clash_verge_service_ipc::get_version()
-        .await
-        .map_err(|error| failure(NOT_READY, format!("Clash Verge service mode is required: {error:#}")))?;
-    let info = response.data.ok_or_else(|| {
-        failure(
-            NOT_READY,
-            "Clash Verge service mode is required: service protocol information is unavailable",
-        )
-    })?;
-    if response.code != 0 || !info.supports_proxybridge() {
-        return Err(failure(
-            NOT_READY,
-            "Clash Verge service mode is required: the installed service does not support ProxyBridge",
-        ));
-    }
-    Ok(())
 }
 
 fn response_data<T>(code: u16, message: String, data: Option<T>, operation: &str) -> PbResult<T> {
@@ -317,49 +170,17 @@ fn response_data<T>(code: u16, message: String, data: Option<T>, operation: &str
     Err(failure(error_code, detail))
 }
 
-async fn persist(patch: &IVerge) -> PbResult<()> {
-    feat::patch_verge(patch, false)
-        .await
-        .map_err(|error| failure(IPC, format!("failed to persist ProxyBridge configuration: {error:#}")))
-}
-
-fn validate_rules(rules: &[ProxyBridgeRule]) -> PbResult<()> {
-    for rule in rules {
-        for (field, value) in [
-            ("processName", &rule.process_name),
-            ("targetHosts", &rule.target_hosts),
-            ("targetPorts", &rule.target_ports),
-        ] {
-            if value.trim().is_empty() {
-                return Err(failure(
-                    INVALID_RULE,
-                    format!("invalid rule: {field} must not be empty"),
-                ));
-            }
-        }
-        if !matches!(rule.protocol.as_str(), "TCP" | "UDP" | "BOTH") {
-            return Err(failure(
-                INVALID_RULE,
-                format!("invalid rule protocol: {}", rule.protocol),
-            ));
-        }
-        if rule.action != "PROXY" {
-            return Err(failure(INVALID_RULE, format!("invalid rule action: {}", rule.action)));
-        }
-    }
-    Ok(())
-}
-
-fn build_profile(rules: &[ProxyBridgeRule], port: u16) -> PbResult<String> {
-    let proxy_rules: Vec<Value> = rules
+/// A picked app is proxied whole: every host, port and protocol, with no way into localhost.
+fn build_profile(processes: &[String], port: u16) -> PbResult<String> {
+    let proxy_rules: Vec<Value> = processes
         .iter()
-        .map(|rule| {
+        .map(|process| {
             json!({
-                "ProcessName": rule.process_name,
-                "TargetHosts": rule.target_hosts,
-                "TargetPorts": rule.target_ports,
-                "Protocol": rule.protocol,
-                "Action": rule.action,
+                "ProcessName": process,
+                "TargetHosts": "*",
+                "TargetPorts": "*",
+                "Protocol": "BOTH",
+                "Action": "PROXY",
                 "ProxyConfigId": 1,
                 "LocalhostViaProxy": false,
                 "IsEnabled": true,
@@ -409,19 +230,6 @@ fn bundled_binary_path() -> PbResult<PathBuf> {
     }
 }
 
-async fn mixed_port() -> u16 {
-    Config::verge()
-        .await
-        .latest_arc()
-        .verge_mixed_port
-        .filter(|port| *port != 0)
-        .unwrap_or(7890)
-}
-
-fn upstream(port: u16) -> String {
-    format!("socks5://127.0.0.1:{port}")
-}
-
 fn failure(code: &'static str, detail: impl Display) -> ProxyBridgeError {
     ProxyBridgeError {
         code,
@@ -434,30 +242,28 @@ fn failure(code: &'static str, detail: impl Display) -> ProxyBridgeError {
 mod tests {
     use super::*;
 
-    fn rule(process_name: &str, protocol: &str) -> ProxyBridgeRule {
-        ProxyBridgeRule {
-            process_name: process_name.into(),
-            target_hosts: "*".into(),
-            target_ports: "443".into(),
-            protocol: protocol.into(),
-            action: "PROXY".into(),
-        }
-    }
-
     #[test]
-    fn profile_points_rules_at_the_mixed_port() {
-        let profile = build_profile(&[rule("curl", "TCP")], 7897).expect("profile");
+    fn profile_proxies_each_process_whole_through_the_mixed_port() {
+        let profile = build_profile(&["curl".to_owned(), "firefox".to_owned()], 7897).expect("profile");
         let value: Value = serde_json::from_str(&profile).expect("json");
-        assert_eq!(value["ProxyConfigs"][0]["Port"], "7897");
-        assert_eq!(value["ProxyConfigs"][0]["Type"], "SOCKS5");
-        assert_eq!(value["ProxyRules"][0]["ProxyConfigId"], 1);
-        assert_eq!(value["ProxyRules"][0]["ProcessName"], "curl");
-    }
 
-    #[test]
-    fn empty_selection_is_rejected_for_explicit_apply() {
-        assert!(validate_rules(&[]).is_ok());
-        assert!(validate_rules(&[rule("", "TCP")]).is_err());
-        assert!(validate_rules(&[rule("curl", "ICMP")]).is_err());
+        let proxy = &value["ProxyConfigs"][0];
+        assert_eq!(proxy["Type"], "SOCKS5");
+        assert_eq!(proxy["Host"], "127.0.0.1");
+        assert_eq!(proxy["Port"], "7897");
+        assert_eq!(value["ProxyRules"].as_array().map(Vec::len), Some(2));
+        for (rule, process) in value["ProxyRules"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .zip(["curl", "firefox"])
+        {
+            assert_eq!(rule["ProcessName"], process);
+            assert_eq!(rule["TargetHosts"], "*");
+            assert_eq!(rule["TargetPorts"], "*");
+            assert_eq!(rule["Protocol"], "BOTH");
+            assert_eq!(rule["Action"], "PROXY");
+            assert_eq!(rule["ProxyConfigId"], proxy["Id"]);
+        }
     }
 }

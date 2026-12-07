@@ -59,10 +59,10 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::get_clash_logs,
             cmd::get_verge_config,
             cmd::patch_verge_config,
-            cmd::proxybridge_probe,
-            cmd::proxybridge_apply,
-            cmd::proxybridge_disable,
-            cmd::proxybridge_logs,
+            cmd::get_app_proxy_state,
+            cmd::list_local_apps,
+            cmd::update_app_proxy_apps,
+            cmd::get_app_proxy_logs,
             cmd::test_delay,
             cmd::get_app_dir,
             cmd::copy_icon_file,
@@ -220,10 +220,6 @@ struct PlatformVergeFields {
     verge_tproxy_enabled: Option<bool>,
     #[specta(optional)]
     enable_tray_speed: Option<bool>,
-    #[specta(optional)]
-    proxybridge_enabled: Option<bool>,
-    #[specta(optional)]
-    proxybridge_rules: Option<Vec<crate::config::ProxyBridgeRule>>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, specta::Type)]

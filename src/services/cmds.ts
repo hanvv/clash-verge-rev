@@ -6,9 +6,11 @@ import { debugLog } from '@/utils/debug'
 
 import { commands } from './bindings'
 import type {
+  AppCandidate,
+  AppEntry,
+  AppProxyState,
   JsonValue,
   ListenerProbe,
-  ProxyBridgeConfig,
   ProxyPortSettings,
   UnlockItem,
   ProxyViewV1_Serialize as ProxyViewV1,
@@ -18,6 +20,9 @@ import type {
 } from './bindings'
 
 export type {
+  AppCandidate,
+  AppEntry,
+  AppProxyState,
   RunningMode,
   RunStateView_Serialize as RunState,
   FailedOperation,
@@ -258,20 +263,23 @@ export async function getSystemProxy() {
   return commands.getSysProxy()
 }
 
-export async function proxybridgeProbe() {
-  return commands.proxybridgeProbe()
+export async function getAppProxyState(): Promise<AppProxyState> {
+  return commands.getAppProxyState()
 }
 
-export async function proxybridgeApply(payload: ProxyBridgeConfig) {
-  return commands.proxybridgeApply(payload)
+export async function listLocalApps(): Promise<AppCandidate[]> {
+  return commands.listLocalApps()
 }
 
-export async function proxybridgeDisable() {
-  return commands.proxybridgeDisable()
+export async function updateAppProxyApps(
+  enabled: boolean,
+  apps: AppEntry[],
+): Promise<AppProxyState> {
+  return commands.updateAppProxyApps(enabled, apps)
 }
 
-export async function proxybridgeLogs() {
-  return commands.proxybridgeLogs()
+export async function getAppProxyLogs(): Promise<string> {
+  return commands.getAppProxyLogs()
 }
 
 export async function getAutoProxy() {

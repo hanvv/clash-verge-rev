@@ -112,15 +112,17 @@ export const commands = {
   /**  修改Verge配置 */
   patchVergeConfig: (payload: IVerge_Deserialize) =>
     __TAURI_INVOKE<null>('patch_verge_config', { payload }),
-  proxybridgeProbe: () =>
-    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_probe'),
-  proxybridgeApply: (payload: ProxyBridgeConfig) =>
-    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_apply', {
-      payload,
+  getAppProxyState: () =>
+    __TAURI_INVOKE<AppProxyState_Serialize>('get_app_proxy_state'),
+  /**  Lists what the user can pick. Selection is by executable name, so this is deduplicated. */
+  listLocalApps: () => __TAURI_INVOKE<AppCandidate[]>('list_local_apps'),
+  updateAppProxyApps: (enabled: boolean, apps: AppEntry_Deserialize[]) =>
+    __TAURI_INVOKE<AppProxyState_Serialize>('update_app_proxy_apps', {
+      enabled,
+      apps,
     }),
-  proxybridgeDisable: () =>
-    __TAURI_INVOKE<ProxyBridgeStatus_Serialize>('proxybridge_disable'),
-  proxybridgeLogs: () => __TAURI_INVOKE<string>('proxybridge_logs'),
+  /**  Returns the helper's own output, which is the only place its failures are explained. */
+  getAppProxyLogs: () => __TAURI_INVOKE<string>('get_app_proxy_logs'),
   testDelay: (url: string) => __TAURI_INVOKE<number>('test_delay', { url }),
   getAppDir: () => __TAURI_INVOKE<string>('get_app_dir'),
   copyIconFile: (path: string, iconInfo: IconInfo) =>
@@ -187,6 +189,54 @@ export const commands = {
 }
 
 /* Types */
+/**  One executable offered by the picker. */
+export type AppCandidate = {
+  process: string
+  label: string
+  path: string
+}
+
+export type AppEntry = AppEntry_Serialize | AppEntry_Deserialize
+
+export type AppEntry_Deserialize = {
+  /**  Executable file name. ProxyBridge matches this, not the full path. */
+  process: string
+  /**  What the user picked, kept for the UI after the process exits. */
+  label: string
+  path?: string | null
+}
+
+export type AppEntry_Serialize = {
+  /**  Executable file name. ProxyBridge matches this, not the full path. */
+  process: string
+  /**  What the user picked, kept for the UI after the process exits. */
+  label: string
+  path?: string
+}
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState = AppProxyState_Serialize | AppProxyState_Deserialize
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState_Deserialize = {
+  /**  False when the running mode cannot start the helper at all, which is not a failure. */
+  supported: boolean
+  enabled: boolean
+  running: boolean
+  pid?: number | null
+  apps: AppEntry_Deserialize[]
+}
+
+/**  The wire contract for the per-application proxy page. */
+export type AppProxyState_Serialize = {
+  /**  False when the running mode cannot start the helper at all, which is not a failure. */
+  supported: boolean
+  enabled: boolean
+  running: boolean
+  pid: number | null
+  apps: AppEntry_Serialize[]
+}
+
 export type AutoProxy = {
   enable: boolean
   url: string
@@ -420,8 +470,6 @@ export type IVerge_Deserialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
-  proxybridge_enabled?: boolean | null
-  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 /**  ### `verge.yaml` schema */
@@ -513,8 +561,6 @@ export type IVerge_Serialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
-  proxybridge_enabled?: boolean | null
-  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type IconInfo = {
@@ -639,8 +685,6 @@ export type PlatformVergeFields_Deserialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
-  proxybridge_enabled?: boolean | null
-  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type PlatformVergeFields_Serialize = {
@@ -650,8 +694,6 @@ export type PlatformVergeFields_Serialize = {
   verge_tproxy_port?: number | null
   verge_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
-  proxybridge_enabled?: boolean | null
-  proxybridge_rules?: ProxyBridgeRule[] | null
 }
 
 export type PrfExtra = {
@@ -819,39 +861,6 @@ export type ProfileSelection_Serialize = {
 
 export type ProfileUpdatePayload = {
   uid: string
-}
-
-export type ProxyBridgeConfig = {
-  enabled: boolean
-  rules: ProxyBridgeRule[]
-}
-
-export type ProxyBridgeRule = {
-  processName: string
-  targetHosts: string
-  targetPorts: string
-  protocol: string
-  action: string
-}
-
-export type ProxyBridgeStatus =
-  | ProxyBridgeStatus_Serialize
-  | ProxyBridgeStatus_Deserialize
-
-export type ProxyBridgeStatus_Deserialize = {
-  available: boolean
-  running: boolean
-  active: boolean
-  upstream?: string | null
-  reason?: string | null
-}
-
-export type ProxyBridgeStatus_Serialize = {
-  available: boolean
-  running: boolean
-  active: boolean
-  upstream: string | null
-  reason: string | null
 }
 
 export type ProxyCapabilities = {

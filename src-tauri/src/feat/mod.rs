@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+pub mod app_proxy;
 mod backup;
 mod clash;
 mod config;

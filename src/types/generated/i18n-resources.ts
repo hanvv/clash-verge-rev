@@ -3,6 +3,30 @@
 
 export interface TranslationResources {
   translation: {
+    'app-proxy': {
+      applied: string
+      apply: string
+      available: string
+      empty: string
+      enable: string
+      logs: string
+      logsEmpty: string
+      page: {
+        description: string
+        title: string
+      }
+      restartHint: string
+      search: string
+      selected: string
+      status: {
+        noSelection: string
+        pid: string
+        running: string
+        stopped: string
+        unsupported: string
+      }
+      unavailable: string
+    }
     connections: {
       components: {
         actions: {
@@ -243,6 +267,7 @@ export interface TranslationResources {
             unlock: string
           }
           tabs: {
+            appProxy: string
             connections: string
             home: string
             logs: string
@@ -1189,58 +1214,6 @@ export interface TranslationResources {
           }
           title: string
         }
-        proxyBridge: {
-          actions: {
-            addRule: string
-            disable: string
-            refreshLogs: string
-            removeRule: string
-            showLogs: string
-          }
-          fields: {
-            action: string
-            enable: string
-            logs: string
-            processName: string
-            protocol: string
-            rule: string
-            rules: string
-            targetHosts: string
-            targetPorts: string
-          }
-          messages: {
-            disabled: string
-            disableFailed: string
-            enabled: string
-            logFailed: string
-            noLogs: string
-            noRules: string
-            probeFailed: string
-            saved: string
-            saveFailed: string
-            toggleFailed: string
-          }
-          prerequisite: string
-          status: {
-            active: string
-            available: string
-            no: string
-            none: string
-            reason: string
-            running: string
-            title: string
-            upstream: string
-            yes: string
-          }
-          title: string
-          validation: {
-            invalidPort: string
-            processNameRequired: string
-            rulesRequired: string
-            targetHostsRequired: string
-            targetPortsRequired: string
-          }
-        }
         sysproxy: {
           actions: {
             editPac: string
@@ -1467,7 +1440,6 @@ export interface TranslationResources {
           }
           title: string
           toggles: {
-            proxyBridge: string
             systemProxy: string
             tunMode: string
           }

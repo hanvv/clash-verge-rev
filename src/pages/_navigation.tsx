@@ -1,3 +1,4 @@
+import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined'
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined'
 import ForkRightOutlinedIcon from '@mui/icons-material/ForkRightOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
@@ -8,6 +9,7 @@ import SubjectOutlinedIcon from '@mui/icons-material/SubjectOutlined'
 import WifiOutlinedIcon from '@mui/icons-material/WifiOutlined'
 import { type ComponentType, type ReactNode } from 'react'
 
+import AppsSvg from '@/assets/image/itemicon/apps.svg?react'
 import ConnectionsSvg from '@/assets/image/itemicon/connections.svg?react'
 import HomeSvg from '@/assets/image/itemicon/home.svg?react'
 import LogsSvg from '@/assets/image/itemicon/logs.svg?react'
@@ -16,8 +18,10 @@ import ProxiesSvg from '@/assets/image/itemicon/proxies.svg?react'
 import RulesSvg from '@/assets/image/itemicon/rules.svg?react'
 import SettingsSvg from '@/assets/image/itemicon/settings.svg?react'
 import UnlockSvg from '@/assets/image/itemicon/unlock.svg?react'
+import getSystem from '@/utils/get-system'
 
 import { navigationItems } from './_navigation-meta'
+import AppProxyPage from './app-proxy'
 import ConnectionsPage from './connections'
 import HomePage from './home'
 import LogsPage from './logs'
@@ -70,6 +74,16 @@ export const navItems: NavigationItem[] = [
     icon: [<LockOpenOutlinedIcon key="mui" />, <UnlockSvg key="svg" />],
     Component: UnlockPage,
   },
+  // The page is Linux-only; Windows has its own implementation on its own branch.
+  ...(getSystem() === 'linux'
+    ? [
+        {
+          ...navigationItems.appProxy,
+          icon: [<AppsOutlinedIcon key="mui" />, <AppsSvg key="svg" />],
+          Component: AppProxyPage,
+        },
+      ]
+    : []),
   {
     ...navigationItems.settings,
     icon: [<SettingsOutlinedIcon key="mui" />, <SettingsSvg key="svg" />],

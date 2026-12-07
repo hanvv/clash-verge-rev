@@ -7,13 +7,12 @@ mod mixed_port;
 mod port;
 mod prfitem;
 pub mod profiles;
-mod proxybridge;
 pub mod runtime;
 pub(crate) mod snapshot;
 mod verge;
 
 pub(crate) use self::config::Config;
-pub use self::{clash::*, encrypt::*, mixed_port::*, prfitem::*, profiles::*, proxybridge::*, verge::*};
+pub use self::{clash::*, encrypt::*, mixed_port::*, prfitem::*, profiles::*, verge::*};
 
 macro_rules! patch_opt_field {
     ($lv:expr, $rv:expr, $key:tt) => {
