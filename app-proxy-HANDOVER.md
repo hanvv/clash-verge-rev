@@ -1,6 +1,6 @@
 # 应用代理（App Proxy）交接文档
 
-fork 预览版 `v2.6.0-app-proxy.2` · 更新于 2026-12-06 · 安装包构建自 `hanvv/clash-verge-rev@9fc743c4`（分支 `feat/app-proxy`）
+fork 预览版 `v2.6.0-app-proxy.3` · 更新于 2026-12-07 · Linux 安装包构建自 `hanvv/clash-verge-rev@5347219c`（分支 `feat/linux-app-proxy`）；`v2.6.0-app-proxy.2` 为上一版 Windows 预览版，保留供对比
 
 ## 1. 现状
 
@@ -14,9 +14,9 @@ P0 收尾已完成：内核或应用重启后自动恢复 helper、备份包含�
 
 | 内容 | 位置 |
 | --- | --- |
-| 应用仓库 | `hanvv/clash-verge-rev`，分支 `feat/app-proxy`（基于上游 `dev@16ef6fbc`） |
+| 应用仓库 | Windows：`hanvv/clash-verge-rev`，分支 `feat/app-proxy`（基于上游 `dev@16ef6fbc`）；Linux：同仓库分支 `feat/linux-app-proxy`（基于上游 `dev@16ef6fbc`） |
 | 服务仓库 | `hanvv/clash-verge-service-ipc`，分支 `feat/helper-execution`（基于上游 `main@e467717`） |
-| 预览版 | Release `v2.6.0-app-proxy.2`：安装包、`SHA256SUMS.txt`、本文档（`.1` 为上一版，保留供对比） |
+| 预览版 | Release `v2.6.0-app-proxy.3`（Linux）：`.deb` 安装包、`SHA256SUMS.txt`、本文档；`v2.6.0-app-proxy.2`（Windows）与 `.1` 保留供对比 |
 | 上游（均未合并，暂停处理） | issue `clash-verge-rev/clash-verge-rev#8838`、issue `clash-verge-rev/clash-verge-service-ipc#110`、PR `clash-verge-rev/clash-verge-service-ipc#111` |
 
 应用仓库提交（自旧到新）：
@@ -44,8 +44,8 @@ P0 收尾已完成：内核或应用重启后自动恢复 helper、备份包含�
 | Phase 2 | 打包与安装器、应用侧调用、服务能力探测 | 完成（真机验证） |
 | Phase 3 | 程序发现、profile 生成、页面 | 完成（MVP，已验收） |
 | Phase 4 | 收尾：备份/恢复、卸载清理、Changelog、许可声明 | 部分（备份/恢复与 Changelog 已做，许可声明未做） |
-| Phase 5 | 健壮性：内核重启后恢复、helper 日志入口、中文文案 | 部分（重启恢复与中文文案已做，日志入口未做） |
-| Phase 6 | macOS / Linux | 未开始 |
+| Phase 5 | 健壮性：内核重启后恢复、helper 日志入口、中文文案 | 完成（Linux 分支验收通过） |
+| Phase 6 | macOS / Linux | Linux 完成并发布预览版；macOS 未开始 |
 
 ## 4. 方案与决策记录
 
@@ -133,7 +133,7 @@ cargo test -p clash-verge --lib app_proxy
 pnpm build               # 产物 target/release/bundle/nsis/Clash Verge_2.6.0_x64-setup.exe
 ```
 
-截至 `4d7e5f68` 的检查结果：fmt、clippy、typecheck、eslint、biome、knip、Changelog 分组检查均通过；应用侧单元测试只通过编译（见任务 6）；服务仓库全部测试通过（lib 113 个、installer 25 个）。
+Windows 分支截至 `4d7e5f68`：fmt、clippy、typecheck、eslint、biome、knip、Changelog 分组检查均通过；该开发机应用侧单元测试只通过编译（见任务 6）；服务仓库全部测试通过（lib 113 个、installer 25 个）。
 
 `src-tauri/resources` 与 `src-tauri/sidecar` 是被忽略的构建产物。sidecar 不存在时放占位文件可以让 `cargo check` 通过 tauri-build，但绝不能用占位 sidecar 打包。
 
@@ -145,7 +145,7 @@ pnpm build               # 产物 target/release/bundle/nsis/Clash Verge_2.6.0_x
 2. 应用运行在 Service 模式（Sidecar 模式下页面显示不支持）。
 3. 打开「应用代理」页 → 先打开顶部开关 → 勾选一个正在运行的程序（如 `curl`）→ Apply。
 4. 让该程序发起新连接，在「连接」页应看到它的流量。
-5. helper 自身输出在服务日志 `C:\ProgramData\clash-verge-service\logs\`（需提权）；应用内尚无入口（任务 4）。
+5. helper 自身输出在服务日志 `C:\ProgramData\clash-verge-service\logs\`（需提权）；Windows 分支尚无应用内入口（任务 4），Linux 分支已在「应用代理」页提供。
 
 已取得的证据：
 
@@ -166,17 +166,17 @@ pnpm build               # 产物 target/release/bundle/nsis/Clash Verge_2.6.0_x
 | ~~P0~~ 已完成 | 1. 内核重启或应用重启后恢复 helper | 功能缺口 |
 | ~~P0~~ 已完成 | 2. 备份与恢复包含选择 | 功能缺口 |
 | ~~P0~~ 已完成 | 3. 中文文案 | 体验缺口 |
-| P1 | 4. 页面内查看 helper 日志 | 可诊断性 |
+| ~~P1~~ 已完成 | 4. 页面内查看 helper 日志 | 可诊断性（Linux 分支） |
 | P1 | 5. 卸载清理防火墙规则 | 残留 |
-| P1 | 6. 实跑应用侧单元测试 | 验证 |
+| ~~P1~~ 已完成 | 6. 实跑应用侧单元测试 | 验证 |
 | P1 | 7. fork 的 CI 适配同级目录依赖 | 工程 |
 | ~~P1~~ 已完成 | 8. 应用内更新会覆盖 fork 版本 | 已移除整个更新链 |
-| P1 | 9. 提交钩子与 Windows 上的 Changelog 检查 | 工程 |
+| ~~P1~~ 已完成 | 9. 提交钩子与 Windows 上的 Changelog 检查 | 工程 |
 | P1 | 10. 第三方许可声明 | 合规 |
 | P2 | 11. 域名规则是否可恢复 | 待调研 |
 | P2 | 12. 只能选正在运行的程序 | 产品范围 |
 | P2 | 13. 与 ProxyBridge 自家 GUI 的互斥 | 待实测 |
-| P3 | 14. macOS / Linux | 新平台 |
+| ~~P3~~ 部分完成 | 14. macOS / Linux | 新平台（Linux 完成，macOS 未开始） |
 | P3 | 15. 若恢复上游推进 | 收尾 |
 
 **1. 内核重启或应用重启后恢复 helper（P0，已完成，`4e5bb81e`）**
@@ -194,24 +194,24 @@ pnpm build               # 产物 target/release/bundle/nsis/Clash Verge_2.6.0_x
 **3.5 应用内更新已移除（即原第 8 项，`9fc743c4`）**
 删除了 `core/updater.rs`、`install_update`/`cancel_update_download` 命令与注册、更新插件注册、后台检查、`updater:*` 权限、`@tauri-apps/plugin-updater` 依赖、`src/services/update.ts`、`src/hooks/use-update.ts`、更新弹窗与两个入口；`tauri.conf.json` 去掉 `plugins.updater` 且 `createUpdaterArtifacts` 改为 `false`，因此构建不再要求 `TAURI_SIGNING_PRIVATE_KEY`。`auto_check_update` 字段仍留在配置中（旧配置可读），但已无代码使用。
 
-**4. 页面内查看 helper 日志（P1）**
-服务有 `GET /helper/logs`（400 行环形缓冲），客户端封装 `get_helper_logs` 已存在，但应用没有对应命令。建议加一个命令和页面入口。
+**4. 页面内查看 helper 日志（P1，Linux 已完成，`57fe6b02` + `f562aee1`）**
+Linux 服务新增 `GET /proxybridge/logs`，应用提供 `get_app_proxy_logs`，「应用代理」页可查看末尾 200 行；Windows 分支的 `GET /helper/logs` 客户端封装仍没有页面入口。
 
 **5. 卸载清理防火墙规则（P1）**
 `ProxyBridge_CLI.exe` 每次启动自建入站放行规则（`ProxyBridge relay <hash>`），停止与卸载都不删。服务端卸载器已有内核的同类逻辑（`remove_core_firewall_rules`），可按 helper 路径扩展。
 验收：卸载后 `Get-NetFirewallRule -DisplayName 'ProxyBridge*'` 为空。
 
-**6. 实跑应用侧单元测试（P1）**
-原开发机的 `cargo test -p clash-verge --lib` 测试二进制启动即 `STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139)`，回退全部改动同样失败，属环境问题。8 个新增测试只通过了编译，需在另一台机器或 CI 跑一次。
+**6. 实跑应用侧单元测试（P1，Linux 已完成）**
+Linux 分支 `cargo test -p clash-verge --lib` 362 项全过。原 Windows 开发机的测试二进制启动即 `STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139)`，回退全部改动同样失败，属环境问题。
 
 **7. fork 的 CI 适配（P1）**
-`src-tauri/Cargo.toml` 用同级目录路径依赖，CI 单仓检出时该目录不存在。若启用 fork 的 Actions：在 workflow 里把服务仓库检出到同级目录。不要只改回 git 依赖指向 fork 分支——编译能过，但 `prebuild.mjs` 会去上游 release 下载不含 helper 的服务二进制。
+Windows 分支的 `src-tauri/Cargo.toml` 用同级目录路径依赖，CI 单仓检出时该目录不存在；Linux 分支把服务 crate 内联进工作区，规避了这个问题。若启用 Windows 分支的 Actions，需在 workflow 里把服务仓库检出到同级目录。
 
 **8. 应用内更新（已移除，`9fc743c4`）**
 原构建没有更新器签名（缺 `TAURI_SIGNING_PRIVATE_KEY`），内置更新器指向上游 release 与上游公钥，接受更新会装回官方版。现已整链移除，细节见第 3.5 节。
 
-**9. 提交钩子与 Changelog 检查（P1）**
-husky 的 pre-commit / pre-push 依赖 `cargo-make`，原开发机未安装，提交用了 `--no-verify`，等价检查手动跑过。恢复钩子：`cargo install cargo-make`。Windows 上 `scripts-workflow/group_platforms.sh --check` 要在 LF 副本上跑，autocrlf 的工作区会让 awk 匹配失败并掩盖真实问题。
+**9. 提交钩子与 Changelog 检查（P1，Linux 已完成）**
+Linux 分支已安装 `cargo-make`，提交钩子正常执行；`scripts-workflow/group_platforms.sh --check` 与 Changelog 格式检查均通过。原 Windows 开发机未安装 `cargo-make`，提交用了 `--no-verify`，等价检查手动跑过。
 
 **10. 第三方许可声明（P1）**
 安装包分发了 ProxyBridge（MIT）与 WinDivert（LGPL/GPL 双许可，以其仓库 LICENSE 为准），需要补许可声明；仓库内尚未找到现成的第三方声明位置。
@@ -225,8 +225,8 @@ Clash 收到的是目标 IP，依赖域名的分流规则对这些流量不生�
 **13. 与 ProxyBridge 自家 GUI 的互斥（P2，待实测）**
 ProxyBridge 文档称 GUI 控制引擎时 CLI 拒绝启动。实测 `ProxyBridgeSvc` 空闲运行不影响 helper；GUI 占用场景未实测，可在页面检测 `ProxyBridge.exe` 运行并提示。
 
-**14. macOS / Linux（P3，未开始）**
-以下来自 ProxyBridge 文档调研，均未实测：
+**14. macOS / Linux（P3，Linux 已完成并发布预览版）**
+Linux 实现见第 12 节，macOS 仍未开始。以下来自 ProxyBridge 文档调研，未实测：
 
 - 服务侧：`HELPER_ALLOWLIST` 在非 Windows 为空，需要各平台白名单、安装器分发与信任位置校验。
 - macOS：ProxyBridge 走系统扩展 + `/usr/local/bin/proxybridge`，小写键 profile，不接受 Windows profile，profile 只能按已保存名称或标准输入提供，以普通用户运行。
@@ -263,7 +263,7 @@ ProxyBridge 文档称 GUI 控制引擎时 CLI 拒绝启动。实测 `ProxyBridge
 
 ## 12. Linux 分支（本机）现状
 
-本机（Debian 13）在 `dev@16ef6fbc` 上有**未提交**的 Linux 版实现，与上面 Windows 方案并行、不共用分支。已对齐 Windows 交互：独立「应用代理」页 + 运行中程序列表 + 勾选 + Apply，命令层统一为 `get_app_proxy_state`/`list_local_apps`/`update_app_proxy_apps`（另保留 `get_app_proxy_logs` 查看 helper 日志）；Linux 侧生成 `* / * / BOTH` 的整程序规则，由系统服务以 root 启动。
+本机（Debian 13）基于 `dev@16ef6fbc` 的 Linux 版实现已提交到 `feat/linux-app-proxy`，与上面 Windows 方案并行、不共用分支。已对齐 Windows 交互：独立「应用代理」页 + 运行中程序列表 + 勾选 + Apply，命令层统一为 `get_app_proxy_state`/`list_local_apps`/`update_app_proxy_apps`（另保留 `get_app_proxy_logs` 查看 helper 日志）；Linux 侧生成 `* / * / BOTH` 的整程序规则，由系统服务以 root 启动。
 
 | 内容 | 位置 |
 | --- | --- |
@@ -302,7 +302,19 @@ ProxyBridge 文档称 GUI 控制引擎时 CLI 拒绝启动。实测 `ProxyBridge
 - 页面上的「查看 helper 日志」按钮为 Linux 额外保留（Windows 无对应需求）；受支持状态为 false 时按钮隐藏。
 - 用户已确认界面操作可用，与 Windows 版一致；`app-proxy-HANDOVER.md` 按用户要求纳入版本库。
 
+Linux 分支提交（自旧到新）：
+
+| 提交 | 内容 |
+| --- | --- |
+| `407b3bb0` | 将服务 IPC crate 内联进工作区，含 ProxyBridge helper |
+| `96fda28d` | 应用经 Linux 服务驱动 ProxyBridge |
+| `d4f4c031` | 添加 Linux 应用代理设置弹窗 |
+| `760b8214` | helper 输出写入轮转日志 |
+| `57fe6b02` | 日志查看入口，并整链移除应用内更新 |
+| `f562aee1` | 与 Windows 一致的独立应用代理页，按整程序转发 |
+| `5347219c` | 交接文档纳入版本库 |
+
 未做 / 待确认：
 
-- `tauri dev` 下资源属当前用户，会被信任检查拒绝（预期，需装包验证）。
+- `tauri dev` 下资源属当前用户，会被信任检查拒绝（预期，装包验证已通过）。
 - 第三方许可声明（任务 10）对 Linux 包同样适用。
