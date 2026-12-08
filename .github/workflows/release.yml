@@ -275,12 +275,24 @@ jobs:
         with:
           subject-path: target/${{ matrix.target }}/release/bundle/dmg/*.dmg
 
+      - name: Split debug info out of the Linux deb
+        if: matrix.os == 'ubuntu-22.04'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/build-linux-slim.mjs --no-build --target ${{ matrix.target }}
+          gh release upload "$RELEASE_TAG" \
+            target/${{ matrix.target }}/release/bundle/deb/*.deb \
+            target/${{ matrix.target }}/release/bundle/deb/*.debug.tar.xz \
+            --clobber
+
       - name: Attest Linux bundles
         if: matrix.os == 'ubuntu-22.04'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             target/${{ matrix.target }}/release/bundle/deb/*.deb
+            target/${{ matrix.target }}/release/bundle/deb/*.debug.tar.xz
             target/${{ matrix.target }}/release/bundle/rpm/*.rpm
 
   release-for-linux-arm:

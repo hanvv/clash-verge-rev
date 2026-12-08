@@ -8,10 +8,12 @@
  * gdb still resolve frames while the package only carries code. The build tree keeps its
  * unstripped binaries.
  *
- * Needs binutils, dpkg-deb and xz; native builds only.
+ * Needs binutils, dpkg-deb and xz, and works for any target the host binutils understands.
  *
  * Usage:
- *   pnpm build:linux:slim
+ *   pnpm build:linux:slim                     # build, then rewrite the native package
+ *   node scripts/build-linux-slim.mjs --no-build --target <triple>
+ *                                             # rewrite an existing package (CI)
  */
 
 import { execFileSync } from 'node:child_process'
@@ -24,6 +26,12 @@ import { log_info, log_success } from './utils.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const mib = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MiB`
+
+const argv = process.argv.slice(2)
+const optionValue = (name) =>
+  argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined
+const target = optionValue('--target')
+const skipBuild = argv.includes('--no-build')
 
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { encoding: 'utf8', ...options })
@@ -93,16 +101,25 @@ function main() {
   const { version } = JSON.parse(
     fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
   )
-  const bundleDir = path.join(root, 'target', 'release', 'bundle', 'deb')
+  const bundleDir = path.join(
+    target
+      ? path.join(root, 'target', target, 'release')
+      : path.join(root, 'target', 'release'),
+    'bundle',
+    'deb',
+  )
 
-  execFileSync(
-    path.join(root, 'node_modules', '.bin', 'tauri'),
-    ['build', '--bundles', 'deb'],
-    {
+  if (!skipBuild) {
+    const args = ['build', '--bundles', 'deb']
+    if (target) args.push('--target', target)
+    execFileSync(path.join(root, 'node_modules', '.bin', 'tauri'), args, {
       cwd: root,
       stdio: 'inherit',
-    },
-  )
+    })
+  }
+
+  if (!fs.existsSync(bundleDir))
+    throw new Error(`no package directory at ${bundleDir}; build it first`)
 
   const built = fs
     .readdirSync(bundleDir)

@@ -110,6 +110,21 @@ Fast build for testing:
 pnpm build:fast
 ```
 
+Linux package with the debug information split out (`.deb` only):
+
+```bash
+pnpm build:linux:slim
+```
+
+The release profile keeps debug info so crash reports stay readable. This moves
+it into `Clash.Verge_<version>_<arch>.debug.tar.xz` beside the package, which
+cuts the `.deb` by about 45%. Keep that archive with any build you publish:
+crash logs still carry file and line without it, but resolving a backtrace
+needs it. Requires `binutils`, `dpkg-deb` and `xz`.
+
+The release workflow applies this to the x86_64 `.deb`. `rpm`, AppImage and the
+ARM `.deb` packages still ship their debug info.
+
 ### Clean Build
 
 ```bash
